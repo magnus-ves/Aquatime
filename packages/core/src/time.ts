@@ -17,7 +17,7 @@ export function parseTime(input: string | null | undefined): number | null {
   return cs > 0 ? cs : null;
 }
 
-/** 6234 → «1:02.34», 3412 → «34.12». */
+/** 6234 → «1:02,34», 3412 → «34,12». Komma foran hundredelene, som i norsk svømming og livredning. */
 export function formatTime(cs: number | null | undefined): string {
   if (cs == null || !Number.isFinite(cs)) return '–';
   const total = Math.round(cs);
@@ -25,7 +25,7 @@ export function formatTime(cs: number | null | undefined): string {
   const min = Math.floor((total % 360000) / 6000);
   const sec = Math.floor((total % 6000) / 100);
   const hund = total % 100;
-  const ss = String(sec).padStart(min || h ? 2 : 1, '0') + '.' + String(hund).padStart(2, '0');
+  const ss = String(sec).padStart(min || h ? 2 : 1, '0') + ',' + String(hund).padStart(2, '0');
   if (h) return `${h}:${String(min).padStart(2, '0')}:${ss}`;
   if (min) return `${min}:${ss}`;
   return ss;

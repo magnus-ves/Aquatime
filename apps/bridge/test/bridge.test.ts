@@ -59,7 +59,7 @@ describe('startlister og mappevakt', () => {
     const dir = mkdtempSync(join(tmpdir(), 'sl-'));
     const a = writeStartlists(dir, meet);
     expect(a.written).toBe(true);
-    expect(readFileSync(a.files[1], 'utf8')).toContain('3;1;4;Ida Berg;BLK;40.12');
+    expect(readFileSync(a.files[1], 'utf8')).toContain('3;1;4;Ida Berg;BLK;40,12');
     expect(writeStartlists(dir, meet, a.hash).written).toBe(false);
     expect(parseLenex(readFileSync(a.files[0], 'utf8')).meets[0].sessions[0].events[0].heats).toHaveLength(2);
   });

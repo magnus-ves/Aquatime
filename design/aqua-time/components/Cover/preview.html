@@ -1,0 +1,40 @@
+<!-- @dsCard height=340 -->
+<!doctype html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<style>
+html,body{margin:0;height:100%}
+body{background:var(--surface);font-family:Manrope,system-ui,sans-serif;position:relative;overflow:hidden}
+svg{position:absolute;left:0;top:0}
+.deep{fill:var(--deep)}
+.pool{fill:var(--pool)}
+.foam{fill:var(--foam)}
+.wave{fill:none;stroke:var(--foam);stroke-width:4;stroke-linecap:round}
+.wave2{fill:none;stroke:var(--deep);stroke-width:4;stroke-linecap:round}
+.r{rx:var(--radius-lg)}
+.text{position:absolute;left:40px;bottom:40px;max-width:440px}
+h1{margin:0;font-size:120px;line-height:.95;font-weight:700;letter-spacing:-0.035em;color:var(--ink)}
+p{margin:16px 0 0;font-size:14px;line-height:20px;color:var(--muted)}
+</style>
+</head>
+<body>
+<svg width="960" height="340" viewBox="0 0 960 340" aria-hidden="true">
+<!-- blocks: deep 224x372 slab (bleeds top+bottom), pool 224x192, foam 224x116; radius-lg on the two right blocks
+     arrangement: one tall slab with two stacked satellites, flush at a space-8 gap
+     pattern: wave arcs (half-rounds) in foam over deep, deep over foam — the brand is water, so a literal wave motif
+     steps: space-8 gap and wave pitch, space-16 arc span, radius-lg corners -->
+<rect class="deep" x="480" y="-16" width="224" height="372"></rect>
+<rect class="pool r" x="736" y="0" width="240" height="192"></rect>
+<rect class="foam r" x="736" y="224" width="240" height="132"></rect>
+<path class="wave" d="M496 96 q16 -16 32 0 t32 0 t32 0 t32 0 t32 0 t32 0"></path>
+<path class="wave" d="M496 160 q16 -16 32 0 t32 0 t32 0 t32 0 t32 0 t32 0"></path>
+<path class="wave" d="M496 224 q16 -16 32 0 t32 0 t32 0 t32 0 t32 0 t32 0"></path>
+<path class="wave2" d="M760 292 q16 -16 32 0 t32 0 t32 0 t32 0 t32 0"></path>
+</svg>
+<div class="text">
+<h1>Aqua<br>Time</h1>
+<p>Tidtaking for livredning. Rent, klart og presist.</p>
+</div>
+</body>
+</html>

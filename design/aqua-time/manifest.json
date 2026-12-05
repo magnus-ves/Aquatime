@@ -1,0 +1,95 @@
+{
+  "manifestVersion": 3,
+  "name": "Aqua Time",
+  "namespace": "AquaTime",
+  "files": [
+    "assets/Logos/README.md",
+    "fonts/manrope-latin-400-normal.woff2",
+    "fonts/manrope-latin-500-normal.woff2",
+    "fonts/manrope-latin-700-normal.woff2",
+    "tokens.css"
+  ],
+  "libraries": [],
+  "components": [],
+  "assetGroups": [
+    {
+      "name": "Logos",
+      "tile": "l",
+      "order": [
+        "aquatime-primary.svg",
+        "aquatime-on-dark.svg",
+        "aquatime-mono-navy.svg",
+        "aquatime-mono-white.svg",
+        "aquatime-primary.png",
+        "aquatime-mono-navy.png"
+      ],
+      "files": [
+        {
+          "path": "assets/Logos/aquatime-primary.svg",
+          "id": "4670ac6cf2aa425b5dab64fc7ddafd57"
+        },
+        {
+          "path": "assets/Logos/aquatime-on-dark.svg",
+          "id": "1bee3d32b56fee43a8fb5ce1af655f66"
+        },
+        {
+          "path": "assets/Logos/aquatime-mono-navy.svg",
+          "id": "28c081a338913aab1a311feac569a43e"
+        },
+        {
+          "path": "assets/Logos/aquatime-mono-white.svg",
+          "id": "fa5a02e92b47afd4cc9f8e711c22528f"
+        },
+        {
+          "path": "assets/Logos/aquatime-primary.png",
+          "id": "99ff24681bc92e7e79609200f25a1310"
+        },
+        {
+          "path": "assets/Logos/aquatime-mono-navy.png",
+          "id": "0c3f0c059fec76c81a5c5b171b5b92df"
+        }
+      ]
+    }
+  ],
+  "storage": {
+    "files": {
+      "assets/Logos/aquatime-mono-navy.png": {
+        "store": "blob",
+        "id": "0c3f0c059fec76c81a5c5b171b5b92df",
+        "bytes": 49832,
+        "type": "image/png"
+      },
+      "assets/Logos/aquatime-mono-navy.svg": {
+        "store": "blob",
+        "id": "28c081a338913aab1a311feac569a43e",
+        "bytes": 4078,
+        "type": "image/svg+xml"
+      },
+      "assets/Logos/aquatime-mono-white.svg": {
+        "store": "blob",
+        "id": "fa5a02e92b47afd4cc9f8e711c22528f",
+        "bytes": 4078,
+        "type": "image/svg+xml"
+      },
+      "assets/Logos/aquatime-on-dark.svg": {
+        "store": "blob",
+        "id": "1bee3d32b56fee43a8fb5ce1af655f66",
+        "bytes": 4078,
+        "type": "image/svg+xml"
+      },
+      "assets/Logos/aquatime-primary.png": {
+        "store": "blob",
+        "id": "99ff24681bc92e7e79609200f25a1310",
+        "bytes": 50800,
+        "type": "image/png"
+      },
+      "assets/Logos/aquatime-primary.svg": {
+        "store": "blob",
+        "id": "4670ac6cf2aa425b5dab64fc7ddafd57",
+        "bytes": 4078,
+        "type": "image/svg+xml"
+      }
+    },
+    "blobBytesUsed": 116944
+  }
+}

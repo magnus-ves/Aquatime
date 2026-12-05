@@ -1,0 +1,110 @@
+/* Aqua Time — generated from tokens.json */
+:root, [data-theme="light"] {
+  --deep: #0a2540; /* Dyphav. Merkevarens hovedfarge: «aqua» i logoen, mørke flater og fargeblokker. */
+  --pool: #0891b2; /* Basseng. «time» i logoen, grafikk og tekst fra 24px. Ikke liten tekst på hvitt (3,7:1). */
+  --pool-strong: #0e7490; /* Lenker, knapper og liten aksenttekst. 5,4:1 mot hvit i lys modus. */
+  --foam: #67e8f9; /* Skum. «time» i logoen på mørk bakgrunn, og lyse fargefelt. */
+  --ink: #0a2540; /* Brødtekst og overskrifter på surface og surface-alt. */
+  --muted: #5b6b7f; /* Hjelpetekst, etiketter og undertitler på surface. */
+  --surface: #ffffff; /* Hovedbakgrunn for sider og kort. */
+  --surface-alt: #f4f7fa; /* Sekundær bakgrunn bak kort og seksjoner. */
+  --line: #dce4ec; /* Skillelinjer og kantlinjer på kort. */
+}
+[data-theme="dark"] {
+  --deep: #133a63;
+  --pool: #67e8f9;
+  --pool-strong: #22d3ee;
+  --foam: #67e8f9;
+  --ink: #f1f6fa;
+  --muted: #a9b8ca;
+  --surface: #0a2540;
+  --surface-alt: #0f2f52;
+  --line: #1e4470;
+}
+:root {
+  --space-2: 8px; /* Mellom ikon og tekst, tette lister. */
+  --space-4: 16px; /* Innvendig luft i små kort og knapper. */
+  --space-8: 32px; /* Mellom kort og seksjoner. */
+  --space-16: 64px; /* Ytre marg på sider og plakater. */
+  --radius-sm: 8px; /* Knapper, felt og merkelapper. */
+  --radius-md: 14px; /* Små kort og fargefelt. */
+  --radius-lg: 20px; /* Store kort, paneler og app-ikon. */
+  --font-sans: Manrope, system-ui, sans-serif;
+  --text-display: 700 72px/76px var(--font-sans);
+  --text-h1: 700 40px/48px var(--font-sans);
+  --text-h2: 700 28px/36px var(--font-sans);
+  --text-timer: 700 48px/52px var(--font-sans);
+  --text-body: 400 16px/24px var(--font-sans);
+  --text-small: 400 14px/20px var(--font-sans);
+  --text-label: 500 13px/16px var(--font-sans);
+}
+.display {
+  font-family: var(--font-sans);
+  font-size: 72px;
+  line-height: 76px;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+}
+.h1 {
+  font-family: var(--font-sans);
+  font-size: 40px;
+  line-height: 48px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.h2 {
+  font-family: var(--font-sans);
+  font-size: 28px;
+  line-height: 36px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.timer {
+  font-family: var(--font-sans);
+  font-size: 48px;
+  line-height: 52px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.body {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.small {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.label {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 16px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+}
+@font-face {
+  font-family: "Manrope";
+  src: url("fonts/manrope-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Manrope";
+  src: url("fonts/manrope-latin-500-normal.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Manrope";
+  src: url("fonts/manrope-latin-700-normal.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}

@@ -4,7 +4,7 @@ import { dateRange } from '@/lib/format';
 import type { Meet } from '@/lib/types';
 
 export function statusBadge(status: string) {
-  const cls = status === 'running' ? 'red' : status === 'entries_open' ? 'green' : status === 'approved' ? 'blue' : status === 'locked' ? 'yellow' : '';
+  const cls = status === 'running' ? 'live' : status === 'entries_open' ? 'green' : status === 'approved' ? 'blue' : status === 'locked' ? 'yellow' : '';
   return (
     <span className={`badge ${cls}`}>
       {status === 'running' && <span className="live-dot" />}

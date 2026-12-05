@@ -49,7 +49,7 @@ export function BigScreen({ meet, meetEvents, initialHeats, mode }: { meet: Meet
   return (
     <div className="bigscreen">
       <div className="panel">
-        <div style={{ color: 'var(--yellow)', fontWeight: 700, fontSize: '1.4vw' }}>{meet.name}</div>
+        <div style={{ color: 'var(--foam)', fontWeight: 500, fontSize: '1.2vw', letterSpacing: '0.12em', textTransform: 'uppercase' }}>{meet.name}</div>
         {cur && me ? (
           <>
             <h1>{me.number}. {eventTitle(me)} – heat {cur.number}</h1>

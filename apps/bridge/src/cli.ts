@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Tidtakerbro: Omega Quantum ⇄ Livredningsappen.
+// Tidtakerbro: Omega Quantum ⇄ Aqua Time.
 //   livredning-bridge login            logg inn med engangskode på e-post
 //   livredning-bridge meet <stevne-id> velg stevne
 //   livredning-bridge run              skriv startlister, les resultatfiler, send resultater (med lokal kø)

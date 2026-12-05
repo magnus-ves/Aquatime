@@ -68,7 +68,7 @@ export function meetToLenex(d: MeetRows, opts: { entries: boolean; results: bool
   }
   return {
     version: '3.0',
-    constructor: { name: 'Livredningsappen', version: '0.1.0' },
+    constructor: { name: 'Aqua Time', version: '0.1.0' },
     meets: [{
       name: m.name, city: m.city ?? undefined, nation: m.nation, course: m.course, startDate: m.start_date, endDate: m.end_date,
       entryDeadline: m.entry_deadline?.slice(0, 10),

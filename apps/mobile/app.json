@@ -1,23 +1,42 @@
 {
   "expo": {
-    "name": "Livredning",
-    "slug": "livredning",
-    "scheme": "livredning",
+    "name": "Aqua Time",
+    "slug": "aquatime",
+    "scheme": "aquatime",
     "version": "0.1.0",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
-    "ios": { "bundleIdentifier": "no.livredning.app", "supportsTablet": true },
-    "android": { "package": "no.livredning.app" },
+    "ios": {
+      "bundleIdentifier": "no.livredning.app",
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "no.livredning.app"
+    },
     "plugins": [
       "expo-router",
-      ["expo-notifications", { "color": "#d7262e" }],
-      ["expo-image-picker", { "photosPermission": "Appen trenger tilgang til bilder for å legge dem ved innlegg." }]
+      [
+        "expo-notifications",
+        {
+          "color": "#0e7490"
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Appen trenger tilgang til bilder for å legge dem ved innlegg."
+        }
+      ]
     ],
-    "experiments": { "typedRoutes": false },
+    "experiments": {
+      "typedRoutes": false
+    },
     "extra": {
       "supabaseUrl": "https://rftreeavpmxnzlsyuxpx.supabase.co",
       "supabaseKey": "sb_publishable_pRrPCHLrQxJCwAuE1jpnjQ_FDZ1LSoh",
-      "eas": { "projectId": "" }
+      "eas": {
+        "projectId": ""
+      }
     }
   }
 }

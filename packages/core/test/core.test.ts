@@ -14,9 +14,10 @@ describe('tid', () => {
     expect(parseTime('00:01:02.34')).toBe(6234);
     expect(parseTime('NT')).toBeNull();
     expect(parseTime('1:75.00')).toBeNull();
-    expect(formatTime(6234)).toBe('1:02.34');
-    expect(formatTime(3412)).toBe('34.12');
-    expect(formatTime(360000 + 6234)).toBe('1:01:02.34');
+    expect(formatTime(6234)).toBe('1:02,34');
+    expect(parseTime('1:02,34')).toBe(6234);
+    expect(formatTime(3412)).toBe('34,12');
+    expect(formatTime(360000 + 6234)).toBe('1:01:02,34');
     expect(toLenexTime(6234)).toBe('00:01:02.34');
   });
 });

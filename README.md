@@ -1,6 +1,8 @@
-# Livredningsappen
+# Aqua Time
 
 Stevneavvikling, live-resultater og nasjonal rangering for livredning i Norge: basseng og strand.
+
+Merkevaren (logoer, farger, Manrope og tokens) ligger i `design/aqua-time/`. Webappen bruker filene fra `apps/web/public/brand` og `apps/web/public/fonts`.
 
 | Del | Mappe | Hva |
 |---|---|---|
@@ -35,7 +37,7 @@ Etter det gir du andre tilgang under **Administrasjon → Administratorer**.
 
 ### Innstillinger i Supabase
 
-- **Auth → URL Configuration:** legg nettadressen til webappen og `livredning://` i Redirect URLs.
+- **Auth → URL Configuration:** legg nettadressen til webappen og `aquatime://` i Redirect URLs.
 - **Auth → E-postmaler → Magic Link:** ta med `{{ .Token }}`, slik at mobilappen og tidtakerbroen kan logge inn med kode.
 - **Edge Functions → Secrets (Vipps):** `VIPPS_CLIENT_ID`, `VIPPS_CLIENT_SECRET`, `VIPPS_SUBSCRIPTION_KEY`, `VIPPS_MSN` og `VIPPS_ENV` (`test` eller `prod`). Til de er satt, viser appen faktura som eneste betalingsvalg.
 

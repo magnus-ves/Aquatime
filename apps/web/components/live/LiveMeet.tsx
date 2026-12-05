@@ -46,7 +46,7 @@ export function LiveMeet({ meet, meetEvents, initialHeats, follows, loggedIn }: 
         <div className="heat-head">
           <span>Øv. {me.number} · Heat {h.number}</span>
           <span className="spacer" />
-          <span className={`badge ${h.status === 'running' ? 'red' : h.status === 'official' ? 'blue' : ''}`}>
+          <span className={`badge ${h.status === 'running' ? 'live' : h.status === 'official' ? 'blue' : ''}`}>
             {h.status === 'running' && <span className="live-dot" />}{HEAT_STATUS[h.status]}
           </span>
         </div>

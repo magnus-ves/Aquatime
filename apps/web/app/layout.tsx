@@ -5,7 +5,7 @@ import { getViewer } from '@/lib/auth';
 import { NavLinks } from '@/components/NavLinks';
 
 export const metadata: Metadata = {
-  title: { default: 'Livredning – stevner og rangering', template: '%s · Livredning' },
+  title: { default: 'Aqua Time – stevner og rangering i livredning', template: '%s · Aqua Time' },
   description: 'Livredningsstevner live i basseng og på strand, og nasjonal rangering for livredning i Norge.',
 };
 export const viewport: Viewport = { themeColor: '#d7261e' };
@@ -31,8 +31,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <header className="topbar">
           <div className="topbar-inner">
             <Link href="/" className="brand">
-              <span className="brand-mark" aria-hidden />
-              <span>Livredning</span>
+              <img className="logo-light" src="/brand/aquatime-primary.svg" alt="Aqua Time" width={88} height={22} />
+              <img className="logo-dark" src="/brand/aquatime-on-dark.svg" alt="" width={88} height={22} aria-hidden />
             </Link>
             <NavLinks links={links} />
             {viewer ? (
@@ -44,7 +44,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         </header>
         {children}
         <footer className="footer">
-          Livredningsappen · data lagres i EU (Stockholm) · resultater for klasser til og med 10 år vises urangert
+          Aqua Time · data lagres i EU (Stockholm) · resultater for klasser til og med 10 år vises urangert
           etter barneidrettsbestemmelsene
         </footer>
       </body>

@@ -291,7 +291,7 @@ export function buildLenex(doc: LenexDoc): string {
   return '<?xml version="1.0" encoding="UTF-8"?>\n' +
     el('LENEX', { version: '3.0' }, [
       el('CONSTRUCTOR', { name: doc.constructor.name, version: doc.constructor.version }, [
-        el('CONTACT', { name: 'Livredningsappen', email: 'support@livredning.app' }),
+        el('CONTACT', { name: 'Aqua Time' }),
       ]),
       wrap('MEETS', meets),
       wrap('RECORDLISTS', records),

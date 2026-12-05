@@ -108,7 +108,7 @@ export function Secretariat({ meetId, isOrganizer }: { meetId: string; isOrganiz
       };
     });
     const bad = parsed.find((r) => r.time.trim() && r.timeCs == null);
-    if (bad) { setMsg({ t: 'error', m: `Ugyldig tid i bane ${bad.lane}: «${bad.time}». Bruk f.eks. 1:05.32 eller 65,32.` }); setBusy(false); return; }
+    if (bad) { setMsg({ t: 'error', m: `Ugyldig tid i bane ${bad.lane}: «${bad.time}». Bruk f.eks. 1:05,32 eller 65,32.` }); setBusy(false); return; }
     // Basseng: plass i heatet regnes fra tidene når den ikke er fylt inn
     const autoPlaces = measure === 'time' && !isBeach
       ? new Map(placesFromTimes(parsed.filter((r) => r.code === 'OK').map((r) => ({ id: r.entryId, timeCs: r.timeCs }))).map((x) => [x.id, x.place]))
@@ -217,7 +217,7 @@ export function Secretariat({ meetId, isOrganizer }: { meetId: string; isOrganiz
                         <td><b>{r.lane}</b></td>
                         <td>{n.name}{en?.checked_in_at ? '' : <span className="tiny muted"> (ikke sjekket inn)</span>}</td>
                         <td className="small">{n.club}</td>
-                        {measure === 'time' && <td><input className="input mono" inputMode="decimal" style={{ width: 110 }} value={r.time} placeholder="1:05.32" onChange={(e) => setRow(i, { time: e.target.value })} /></td>}
+                        {measure === 'time' && <td><input className="input mono" inputMode="decimal" style={{ width: 110 }} value={r.time} placeholder="1:05,32" onChange={(e) => setRow(i, { time: e.target.value })} /></td>}
                         {measure === 'points' && <td><input className="input" inputMode="decimal" style={{ width: 80 }} value={r.points} onChange={(e) => setRow(i, { points: e.target.value })} /></td>}
                         <td><input className="input" inputMode="numeric" style={{ width: 60 }} value={r.place} placeholder={measure === 'time' && !isBeach ? 'auto' : ''} onChange={(e) => setRow(i, { place: e.target.value.replace(/\D/g, '') })} /></td>
                         <td><select className="input" value={r.code} onChange={(e) => setRow(i, { code: e.target.value })}>
@@ -226,7 +226,7 @@ export function Secretariat({ meetId, isOrganizer }: { meetId: string; isOrganiz
                         <td>{r.code === 'DQ' && <select className="input" value={r.dq} onChange={(e) => setRow(i, { dq: e.target.value })}>
                           <option value="">–</option>{codes.map((c) => <option key={c.code} value={c.code}>{c.code} {c.description_nb}</option>)}
                         </select>}</td>
-                        {measure === 'time' && !isBeach && <td><input className="input mono" style={{ width: 160 }} value={r.splits} placeholder="31.20 1:05.32" onChange={(e) => setRow(i, { splits: e.target.value })} /></td>}
+                        {measure === 'time' && !isBeach && <td><input className="input mono" style={{ width: 160 }} value={r.splits} placeholder="31,20 1:05,32" onChange={(e) => setRow(i, { splits: e.target.value })} /></td>}
                       </tr>
                     );
                   })}</tbody>
