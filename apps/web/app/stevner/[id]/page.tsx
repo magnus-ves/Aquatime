@@ -7,6 +7,7 @@ import { dateNo, dateRange } from '@/lib/format';
 import { statusBadge } from '@/components/MeetCard';
 import { LiveMeet } from '@/components/live/LiveMeet';
 import { FeedList } from '@/components/feed/FeedList';
+import { Icon } from '@/components/Icon';
 import type { Heat, Meet, MeetEvent } from '@/lib/types';
 
 export const dynamic = 'force-dynamic';
@@ -41,17 +42,18 @@ export default async function MeetPage({ params }: { params: Promise<{ id: strin
     follows = (data ?? []).map((f) => f.target_id);
   }
 
-  return (
-    <main className="page">
-      <div className="row between" style={{ alignItems: 'flex-start' }}>
-        <div>
+  const header = (
+    <>
+      <div className="top">
+        <div style={{ minWidth: 0, flex: '1 1 420px' }}>
           <span className="eyebrow">{MEET_KIND[m.kind]} · {COURSE[m.course] ?? m.course}</span>
           <h1>{m.name}</h1>
-          <p className="muted">
-            {dateRange(m.start_date, m.end_date)} · {[m.venue, m.city].filter(Boolean).join(', ')}
-            {m.clubs?.name ? ` · Arrangør: ${m.clubs.name}` : ''}
-            {m.cups?.name ? ` · Del av ${m.cups.name}` : ''}
-          </p>
+          <div className="meta">
+            <span><Icon name="calendar" />{dateRange(m.start_date, m.end_date)}</span>
+            {(m.venue || m.city) && <span><Icon name="pin" />{[m.venue, m.city].filter(Boolean).join(', ')}</span>}
+            {m.clubs?.name && <span><Icon name="users" />{m.clubs.name}</span>}
+            {m.cups?.name && <span><Icon name="trophy" />{m.cups.name}</span>}
+          </div>
           <div className="row">
             {statusBadge(m.status)}
             {m.status === 'entries_open' && m.entry_deadline && <span className="badge">Frist {dateNo(m.entry_deadline, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</span>}
@@ -59,23 +61,33 @@ export default async function MeetPage({ params }: { params: Promise<{ id: strin
             {m.is_demo && <span className="badge yellow">Demo</span>}
           </div>
         </div>
-        <div className="row no-print">
-          <Link className="btn" href={`/stevner/${id}/storskjerm`} target="_blank">Storskjerm</Link>
-          <Link className="btn" href={`/stevner/${id}/grafikk`} target="_blank">Strømmegrafikk</Link>
-          {m.status === 'entries_open' && viewer?.clubs.length ? <Link className="btn primary" href={`/lagleder/pamelding/${id}`}>Meld på</Link> : null}
-          {(isOrganizer || roles.length > 0) && <Link className="btn dark" href={`/arrangor/${id}`}>Administrer</Link>}
+        <div className="actions no-print">
+          <Link className="btn outline-light" href={`/stevner/${id}/storskjerm`} target="_blank"><Icon name="screen" />Storskjerm</Link>
+          <Link className="btn outline-light" href={`/stevner/${id}/grafikk`} target="_blank"><Icon name="broadcast" />Grafikk</Link>
+          {m.status === 'entries_open' && viewer?.clubs.length ? <Link className="btn foam" href={`/lagleder/pamelding/${id}`}>Meld på</Link> : null}
+          {(isOrganizer || roles.length > 0) && <Link className="btn foam" href={`/arrangor/${id}`}><Icon name="settings" />Administrer</Link>}
         </div>
       </div>
-      <hr />
-      {meetEvents.length === 0 ? (
-        <p className="empty">Programmet er ikke satt opp ennå.</p>
-      ) : (
-        <LiveMeet meet={m} meetEvents={meetEvents} initialHeats={(hs ?? []) as Heat[]} follows={follows} loggedIn={!!viewer} />
-      )}
-      <section style={{ marginTop: 24 }}>
-        <h2>Stevnefeed</h2>
-        <FeedList meetId={id} limit={10} />
-      </section>
-    </main>
+    </>
+  );
+  const feed = (
+    <section className="section">
+      <div className="section-head"><h2>Stevnefeed</h2></div>
+      <FeedList meetId={id} limit={10} />
+    </section>
+  );
+
+  if (meetEvents.length === 0) {
+    return (
+      <>
+        <div className="meet-hero"><div className="meet-hero-inner" style={{ paddingBottom: 40 }}>{header}</div></div>
+        <main className="page"><p className="empty">Programmet er ikke satt opp ennå.</p>{feed}</main>
+      </>
+    );
+  }
+  return (
+    <LiveMeet meet={m} meetEvents={meetEvents} initialHeats={(hs ?? []) as Heat[]} follows={follows} loggedIn={!!viewer} header={header}>
+      {feed}
+    </LiveMeet>
   );
 }

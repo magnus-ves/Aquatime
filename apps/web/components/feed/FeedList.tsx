@@ -57,5 +57,5 @@ export async function FeedList({ limit = 20, meetId, clubId, clubIds, following,
     reactions: p.reactions ?? [], commentCount: p.comments?.[0]?.count ?? 0,
     comments_enabled: p.comments_enabled, hidden_reason: p.hidden_reason, visibility: p.visibility,
   }));
-  return <div>{data.map((p) => <PostCard key={p.id} post={p} viewerId={viewer?.id ?? null} isAdmin={!!viewer?.isAdmin} compact={compact} />)}</div>;
+  return <div className={compact ? 'grid cols-3 feed-grid' : ''}>{data.map((p) => <PostCard key={p.id} post={p} viewerId={viewer?.id ?? null} isAdmin={!!viewer?.isAdmin} compact={compact} />)}</div>;
 }

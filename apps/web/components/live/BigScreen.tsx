@@ -20,6 +20,8 @@ export function BigScreen({ meet, meetEvents, initialHeats, mode }: { meet: Meet
     const ra = live.resultByEntry.get(a.entry_id), rb = live.resultByEntry.get(b.entry_id);
     const pa = ra?.heat_place ?? ra?.place ?? null, pb = rb?.heat_place ?? rb?.place ?? null;
     if (pa != null && pb != null) return pa - pb;
+    if (pa != null) return -1;
+    if (pb != null) return 1;
     if (ra?.time_cs && rb?.time_cs) return ra.time_cs - rb.time_cs;
     return a.lane - b.lane;
   });
@@ -55,10 +57,10 @@ export function BigScreen({ meet, meetEvents, initialHeats, mode }: { meet: Meet
             <h1>{me.number}. {eventTitle(me)} – heat {cur.number}</h1>
             <div style={{ fontSize: '1.4vw', marginBottom: '1vh' }}>{HEAT_STATUS[cur.status]}</div>
             <table><tbody>
-              {sorted.map((l) => {
+              {sorted.map((l, i) => {
                 const r = live.resultByEntry.get(l.entry_id);
                 return (
-                  <tr key={l.entry_id}>
+                  <tr key={l.entry_id} className={i === 0 && r ? 'lead' : ''}>
                     <td style={{ width: '4vw' }}><span className="lane">{l.lane}</span></td>
                     <td><b>{l.name}</b><div style={{ fontSize: '1.2vw', opacity: 0.65 }}>{l.club}</div></td>
                     <td style={{ textAlign: 'right', width: '6vw' }}>{r?.place && !r.unranked ? `${r.place}.` : ''}</td>

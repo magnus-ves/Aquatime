@@ -50,9 +50,9 @@ export default async function Rankings({ searchParams }: { searchParams: Promise
           <button className="btn">Vis</button>
         </form>
         {error && <p className="alert error">{error.message}</p>}
-        <RankTable rows={(data ?? []) as any[]} cols={['Tid', 'Stevne']} render={(r) => [
+        <RankTable rows={(data ?? []) as any[]} cols={['Tid', 'Stevne']} podium={(r) => <span className="time">{formatTime(r.time_cs)}</span>} render={(r) => [
           <span className="time" key="t">{formatTime(r.time_cs)}</span>,
-          <span key="m" className="small"><Link href={`/stevner/${r.meet_id}`}>{r.meet_name}</Link> <span className="tiny">{dateNo(r.date)}</span></span>,
+          <span key="m" className="sub"><Link href={`/stevner/${r.meet_id}`}>{r.meet_name}</Link> · {dateNo(r.date)}</span>,
         ]} />
       </>
     );
@@ -72,7 +72,7 @@ export default async function Rankings({ searchParams }: { searchParams: Promise
         <div className="card table-wrap"><table className="table">
           <thead><tr><th className="rank">#</th><th>Klubb</th><th>Lag</th><th className="num">Tid</th><th>Stevne</th></tr></thead>
           <tbody>{(data ?? []).map((r: any) => (
-            <tr key={r.club_id}><td className="rank">{r.rank}</td><td><Link href={`/klubb/${r.club_id}`}>{r.club_name}</Link></td><td>{r.team_name}</td>
+            <tr key={r.club_id}><td className="rank"><span className={`rank-chip ${r.rank <= 3 ? `p${r.rank}` : ''}`}>{r.rank}</span></td><td><Link href={`/klubb/${r.club_id}`}>{r.club_name}</Link></td><td>{r.team_name}</td>
               <td className="num time">{formatTime(r.time_cs)}</td><td className="small"><Link href={`/stevner/${r.meet_id}`}>{r.meet_name}</Link></td></tr>
           ))}{!data?.length && <tr><td colSpan={5} className="empty">Ingen godkjente resultater.</td></tr>}</tbody>
         </table></div>
@@ -99,7 +99,7 @@ export default async function Rankings({ searchParams }: { searchParams: Promise
           <button className="btn">Vis</button>
         </form>
         {error && <p className="alert error">{error.message}</p>}
-        <RankTable rows={(data ?? []) as any[]} cols={['Poeng', 'Stevner']} render={(r) => [
+        <RankTable rows={(data ?? []) as any[]} cols={['Poeng', 'Stevner']} podium={(r) => <span className="time">{Number(r.points)} p</span>} render={(r) => [
           <b key="p">{Number(r.points)}</b>, <span key="s" className="small">{r.meets_counted}{r.meets_total > r.meets_counted ? ` av ${r.meets_total}` : ''}</span>,
         ]} />
         <p className="tiny">Poeng for plassering i finaler etter poengtabellen NLS har fastsatt for stevnet.</p>
@@ -113,7 +113,7 @@ export default async function Rankings({ searchParams }: { searchParams: Promise
         <div className="card table-wrap"><table className="table">
           <thead><tr><th className="rank">#</th><th>Klubb</th><th className="num">Poeng</th><th className="num">Resultater</th></tr></thead>
           <tbody>{(data ?? []).map((r: any) => (
-            <tr key={r.club_id}><td className="rank">{r.rank}</td><td><Link href={`/klubb/${r.club_id}`}>{r.club_name}</Link></td><td className="num"><b>{Number(r.points)}</b></td><td className="num">{r.results_count}</td></tr>
+            <tr key={r.club_id}><td className="rank"><span className={`rank-chip ${r.rank <= 3 ? `p${r.rank}` : ''}`}>{r.rank}</span></td><td><Link href={`/klubb/${r.club_id}`}>{r.club_name}</Link></td><td className="num"><b>{Number(r.points)}</b></td><td className="num">{r.results_count}</td></tr>
           ))}{!data?.length && <tr><td colSpan={4} className="empty">Ingen poeng ennå.</td></tr>}</tbody>
         </table></div>
         <p className="tiny">Poeng for plassering i finaler etter stevnets poengtabell. Lagøvelser teller dobbelt.</p>
@@ -123,10 +123,14 @@ export default async function Rankings({ searchParams }: { searchParams: Promise
 
   return (
     <main className="page">
-      <span className="eyebrow">Nasjonal rangering</span>
-      <h1>Rangering</h1>
-      <p className="muted small">Bygges automatisk fra resultater NLS har godkjent. Klasser til og med 10 år er aldri med.</p>
-      <div className="tabs">{tabs.map((t) => <Link key={t.k} href={`/rangering?type=${t.k}`} className={type === t.k ? 'active' : ''}>{t.l}</Link>)}</div>
+      <div className="page-head">
+        <div>
+          <span className="eyebrow">Nasjonal rangering</span>
+          <h1>Rangering</h1>
+          <p>Bygges automatisk fra resultater NLS har godkjent. Klasser til og med 10 år er aldri med.</p>
+        </div>
+        <nav className="segmented">{tabs.map((t) => <Link key={t.k} href={`/rangering?type=${t.k}`} className={type === t.k ? 'active' : ''}>{t.l}</Link>)}</nav>
+      </div>
       {body}
     </main>
   );
@@ -138,24 +142,39 @@ function GenderSelect({ v }: { v: string }) {
 function SeasonSelect({ v, seasons }: { v: number | null; seasons: number[] }) {
   return <label>Sesong<select name="sesong" defaultValue={v ?? 'alle'}>{seasons.map((s) => <option key={s}>{s}</option>)}<option value="alle">Alle år</option></select></label>;
 }
-function RankTable({ rows, cols, render }: { rows: any[]; cols: string[]; render: (r: any) => React.ReactNode[] }) {
+function RankTable({ rows, cols, render, podium }: { rows: any[]; cols: string[]; render: (r: any) => React.ReactNode[]; podium?: (r: any) => React.ReactNode }) {
+  const top = podium && rows.length >= 3 ? rows.slice(0, 3) : [];
   return (
-    <div className="card table-wrap">
-      <table className="table">
-        <thead><tr><th className="rank">#</th><th>Navn</th><th className="hide-sm">Født</th><th className="hide-sm">Klubb</th>{cols.map((c) => <th key={c}>{c}</th>)}</tr></thead>
-        <tbody>
-          {rows.map((r) => (
-            <tr key={r.athlete_id}>
-              <td className="rank">{r.rank}</td>
-              <td><Link href={`/utover/${r.athlete_id}`}>{r.name}</Link></td>
-              <td className="hide-sm">{r.birth_year}</td>
-              <td className="hide-sm">{r.club_id ? <Link href={`/klubb/${r.club_id}`}>{r.club_name}</Link> : r.club_name}</td>
-              {render(r).map((n, i) => <td key={i}>{n}</td>)}
-            </tr>
+    <>
+      {top.length > 0 && (
+        <div className="podium">
+          {top.map((r, i) => (
+            <Link key={r.athlete_id} href={`/utover/${r.athlete_id}`} className={`podium-card ${i === 0 ? 'first' : ''}`}>
+              <span className="pos">{['Nummer 1', 'Nummer 2', 'Nummer 3'][i]}</span>
+              <b>{r.name}</b>
+              <span className="club">{[r.club_name, r.birth_year].filter(Boolean).join(' · ')}</span>
+              {podium!(r)}
+            </Link>
           ))}
-          {!rows.length && <tr><td colSpan={4 + cols.length} className="empty">Ingen godkjente resultater for dette utvalget.</td></tr>}
-        </tbody>
-      </table>
-    </div>
+        </div>
+      )}
+      <div className="card table-wrap">
+        <table className="table">
+          <thead><tr><th className="rank">#</th><th>Navn</th><th className="hide-sm">Født</th><th className="hide-sm">Klubb</th>{cols.map((c, i) => <th key={c} className={i === 0 ? 'num' : 'hide-sm'}>{c}</th>)}</tr></thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={r.athlete_id}>
+                <td className="rank"><span className={`rank-chip ${r.rank <= 3 ? `p${r.rank}` : ''}`}>{r.rank}</span></td>
+                <td><Link href={`/utover/${r.athlete_id}`}>{r.name}</Link><span className="sub show-sm">{r.club_name}</span></td>
+                <td className="hide-sm muted">{r.birth_year}</td>
+                <td className="hide-sm">{r.club_id ? <span className="sub"><Link href={`/klubb/${r.club_id}`}>{r.club_name}</Link></span> : r.club_name}</td>
+                {render(r).map((n, i) => <td key={i} className={i === 0 ? 'num' : 'hide-sm'}>{n}</td>)}
+              </tr>
+            ))}
+            {!rows.length && <tr><td colSpan={4 + cols.length} className="empty">Ingen godkjente resultater for dette utvalget.</td></tr>}
+          </tbody>
+        </table>
+      </div>
+    </>
   );
 }

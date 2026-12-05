@@ -23,10 +23,10 @@ export function ResultCard({ r }: { r: CardResult }) {
   const t = cardTexts(r);
   return (
     <div className="result-card">
-      <span style={{ fontWeight: 700, opacity: 0.9 }}>{r.name}</span>
-      <span>{t.event}</span>
+      <span className="rc-event">{t.event}</span>
+      <span className="rc-name">{r.name}</span>
       <span className="big">{t.main}</span>
-      <span className="small" style={{ opacity: 0.9 }}>{t.meet}</span>
+      <span className="rc-meet">{t.meet}</span>
     </div>
   );
 }
@@ -37,16 +37,23 @@ export async function resultCardPng(r: CardResult): Promise<Blob> {
   const c = document.createElement('canvas');
   c.width = 1080; c.height = 1350;
   const g = c.getContext('2d')!;
-  const grad = g.createLinearGradient(0, 0, 1080, 1350);
-  grad.addColorStop(0, '#d7261e'); grad.addColorStop(1, '#7a120d');
-  g.fillStyle = grad; g.fillRect(0, 0, 1080, 1350);
-  g.strokeStyle = '#ffc400'; g.lineWidth = 120;
-  g.beginPath(); g.arc(980, 120, 260, 0, Math.PI * 2); g.stroke();
-  g.fillStyle = '#fff';
-  g.font = '700 64px system-ui, sans-serif'; g.fillText(r.name, 80, 640);
-  g.font = '500 52px system-ui, sans-serif'; g.fillText(t.event, 80, 730);
-  g.font = '800 150px ui-monospace, Menlo, monospace'; g.fillText(t.main, 80, 920);
-  g.font = '500 40px system-ui, sans-serif'; g.globalAlpha = 0.9; g.fillText(t.meet, 80, 1010);
-  g.globalAlpha = 1; g.font = '700 36px system-ui, sans-serif'; g.fillText('LIVREDNING', 80, 1260);
+  await document.fonts?.ready;
+  // Flat dyphav-flate, banetau i basseng-farge, logo fra logofilen (aldri skrevet som tekst).
+  g.fillStyle = '#0a2540'; g.fillRect(0, 0, 1080, 1350);
+  g.setLineDash([28, 20]); g.lineWidth = 4;
+  [180, 300, 420].forEach((y, i) => { g.strokeStyle = i === 1 ? '#0891b2' : '#1e4470'; g.beginPath(); g.moveTo(0, y); g.lineTo(1080, y); g.stroke(); });
+  g.setLineDash([]);
+  const logo = await new Promise<HTMLImageElement | null>((res) => {
+    const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = '/brand/aquatime-on-dark.svg';
+  });
+  if (logo) { const h = 64, w = (logo.naturalWidth / logo.naturalHeight || 4) * h; g.drawImage(logo, 80, 1206, w, h); }
+  const font = (w: number, px: number) => `${w} ${px}px Manrope, system-ui, sans-serif`;
+  g.fillStyle = '#67e8f9'; g.font = font(500, 36);
+  if ('letterSpacing' in g) (g as any).letterSpacing = '4px';
+  g.fillText(t.event.toUpperCase(), 80, 640);
+  if ('letterSpacing' in g) (g as any).letterSpacing = '0px';
+  g.fillStyle = '#ffffff'; g.font = font(700, 68); g.fillText(r.name, 80, 740);
+  g.fillStyle = '#67e8f9'; g.font = font(700, 150); g.fillText(t.main, 72, 920);
+  g.fillStyle = 'rgba(255,255,255,0.65)'; g.font = font(400, 38); g.fillText(t.meet, 80, 1010);
   return new Promise((res) => c.toBlob((b) => res(b!), 'image/png'));
 }

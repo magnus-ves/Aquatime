@@ -1,7 +1,8 @@
 import Link from 'next/link';
 import { MEET_KIND, MEET_STATUS } from '@livredning/core';
-import { dateRange } from '@/lib/format';
+import { dateNo, dateRange } from '@/lib/format';
 import type { Meet } from '@/lib/types';
+import { Icon } from './Icon';
 
 export function statusBadge(status: string) {
   const cls = status === 'running' ? 'live' : status === 'entries_open' ? 'green' : status === 'approved' ? 'blue' : status === 'locked' ? 'yellow' : '';
@@ -14,12 +15,24 @@ export function statusBadge(status: string) {
 }
 
 export function MeetCard({ meet }: { meet: Meet }) {
+  const live = meet.status === 'running';
+  const multi = meet.start_date !== meet.end_date;
   return (
-    <Link href={`/stevner/${meet.id}`} className="meet-card">
-      <span className="date">{dateRange(meet.start_date, meet.end_date)}</span>
-      <strong>{meet.name}</strong>
-      <span className="small muted">{[meet.venue, meet.city].filter(Boolean).join(', ')} · {MEET_KIND[meet.kind]}</span>
-      <div className="row">{statusBadge(meet.status)}{meet.is_external && <span className="badge">Importert</span>}{meet.is_demo && <span className="badge yellow">Demo</span>}</div>
+    <Link href={`/stevner/${meet.id}`} className={`meet-card ${live ? 'is-live' : ''}`}>
+      <div className="cal" aria-hidden>
+        <b>{dateNo(meet.start_date, { day: 'numeric' })}</b>
+        <span>{dateNo(meet.start_date, { month: 'short' }).replace('.', '')}</span>
+      </div>
+      <div className="body">
+        <strong>{meet.name}</strong>
+        <span className="where"><Icon name="pin" /><span>{[meet.venue, meet.city].filter(Boolean).join(', ') || 'Sted kommer'}</span></span>
+        <span className="where"><Icon name={meet.kind === 'beach' ? 'wave' : 'calendar'} /><span>{MEET_KIND[meet.kind]}{multi ? ` · ${dateRange(meet.start_date, meet.end_date)}` : ` · ${dateNo(meet.start_date, { year: 'numeric' })}`}</span></span>
+        <div className="row">
+          {statusBadge(meet.status)}
+          {meet.is_external && <span className="badge">Importert</span>}
+          {meet.is_demo && <span className="badge yellow">Demo</span>}
+        </div>
+      </div>
     </Link>
   );
 }

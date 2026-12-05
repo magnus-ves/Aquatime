@@ -1,6 +1,6 @@
 import { formatTime } from '@livredning/core';
 
-const COLORS = ['#d7261e', '#1d5fa8', '#1f8a4c', '#b7791f', '#6b46c1', '#0f766e'];
+const COLORS = ['#0e7490'];
 
 /** Enkel linjegraf over tider per øvelse (lavere er bedre, så aksen er snudd). */
 export function ProgressChart({ series }: { series: { name: string; points: { date: string; cs: number }[] }[] }) {

@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import { COURSE, formatTime, isUnrankedAge } from '@livredning/core';
 import { supabaseServer } from '@/lib/supabase/server';
 import { getViewer } from '@/lib/auth';
-import { dateNo, currentSeason } from '@/lib/format';
+import { dateNo, currentSeason, initials } from '@/lib/format';
 import { FollowButton } from '@/components/FollowButton';
 import { ProgressChart } from '@/components/ProgressChart';
 
@@ -33,11 +33,14 @@ export default async function Athlete({ params }: { params: Promise<{ id: string
   }
   return (
     <main className="page">
-      <div className="row between">
-        <div>
-          <span className="eyebrow">Utøver</span>
-          <h1>{a.display_name}</h1>
-          <p className="muted">Født {a.birth_year}{a.club_id ? <> · <Link href={`/klubb/${a.club_id}`}>{a.club_name}</Link></> : null}</p>
+      <div className="page-head" style={{ alignItems: 'center' }}>
+        <div className="row" style={{ gap: 20, flexWrap: 'nowrap', minWidth: 0 }}>
+          <span className="avatar" style={{ width: 72, height: 72, fontSize: 24 }}>{initials(a.display_name)}</span>
+          <div style={{ minWidth: 0 }}>
+            <span className="eyebrow">Utøver</span>
+            <h1>{a.display_name}</h1>
+            <p>Født {a.birth_year}{a.club_id ? <> · <Link href={`/klubb/${a.club_id}`}>{a.club_name}</Link></> : null}</p>
+          </div>
         </div>
         <FollowButton type="athlete" id={id} initial={!!follow.data} loggedIn={!!viewer} />
       </div>
@@ -56,7 +59,7 @@ export default async function Athlete({ params }: { params: Promise<{ id: string
         <section className="card">
           <h2>Plass på ranglistene {currentSeason()}</h2>
           <ul className="list">{(positions ?? []).map((p: any) => (
-            <li key={p.event_id} className="row between"><span>{p.event_name}</span><span><b>{p.rank}.</b> <span className="time">{formatTime(p.time_cs)}</span></span></li>
+            <li key={p.event_id} className="row between"><span className="row" style={{ gap: 10 }}><span className={`rank-chip ${p.rank <= 3 ? `p${p.rank}` : ''}`}>{p.rank}</span>{p.event_name}</span><span className="time">{formatTime(p.time_cs)}</span></li>
           ))}{!positions?.length && <li className="tiny">Ikke rangert denne sesongen.</li>}</ul>
         </section>
       </div>
