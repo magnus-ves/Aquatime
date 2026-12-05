@@ -1,0 +1,14 @@
+{
+  "name": "livredning",
+  "private": true,
+  "description": "Livredningsappen – stevneavvikling og nasjonal rangering for livredning i Norge",
+  "workspaces": ["packages/*", "apps/*"],
+  "scripts": {
+    "dev": "npm run dev -w @livredning/web",
+    "build": "npm run build -w @livredning/core && npm run build -w @livredning/web",
+    "test": "npm test -w @livredning/core && npm test -w @livredning/bridge",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "db:test": "supabase/test/run-local.sh"
+  },
+  "engines": { "node": ">=20" }
+}

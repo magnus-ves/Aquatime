@@ -1,0 +1,23 @@
+{
+  "name": "@livredning/bridge",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Tidtakerbro mellom Omega Quantum og Livredningsappen",
+  "bin": { "livredning-bridge": "./dist/cli.js" },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/cli.js",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@livredning/core": "0.1.0",
+    "@supabase/supabase-js": "^2.120.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.9.0",
+    "vitest": "^3.2.0"
+  }
+}

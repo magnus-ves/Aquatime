@@ -1,0 +1,10 @@
+{
+  "meetId": "LIM INN STEVNE-ID",
+  "startlistDir": "Q:/Quantum/Import",
+  "resultDir": "Q:/Quantum/Export",
+  "dataDir": "./data",
+  "pollSeconds": 2,
+  "serialPort": null,
+  "serialBaud": 9600,
+  "serialPattern": "^\\s*(?<lane>\\d{1,2})\\s+(?<place>\\d{1,2})?\\s+(?<time>[\\d:.]+)\\s*$"
+}
