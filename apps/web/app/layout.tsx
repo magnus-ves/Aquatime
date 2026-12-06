@@ -1,8 +1,23 @@
 import type { Metadata, Viewport } from 'next';
 import Link from 'next/link';
+import localFont from 'next/font/local';
 import './globals.css';
+import { SUPABASE_URL } from '@/lib/config';
+
+// Manrope lastes inn sammen med siden (forhåndslastet, uten at teksten hopper).
+const manrope = localFont({
+  src: [
+    { path: '../public/fonts/manrope-latin-400-normal.woff2', weight: '400' },
+    { path: '../public/fonts/manrope-latin-500-normal.woff2', weight: '500' },
+    { path: '../public/fonts/manrope-latin-700-normal.woff2', weight: '700' },
+  ],
+  variable: '--font-manrope',
+  display: 'swap',
+  fallback: ['system-ui', 'sans-serif'],
+});
 import { getViewer } from '@/lib/auth';
 import { NavLinks } from '@/components/NavLinks';
+import { Icon } from '@/components/Icon';
 
 export const metadata: Metadata = {
   title: { default: 'Aqua Time – stevner og rangering i livredning', template: '%s · Aqua Time' },
@@ -26,7 +41,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     if (viewer.isAdmin) links.push({ href: '/admin', label: 'NLS' });
   }
   return (
-    <html lang="nb">
+    <html lang="nb" className={manrope.variable}>
+      <head><link rel="preconnect" href={SUPABASE_URL} crossOrigin="" /></head>
       <body>
         <header className="topbar">
           <div className="topbar-inner">
@@ -34,6 +50,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               <img src="/brand/aquatime-on-dark.svg" alt="Aqua Time" width={96} height={24} />
             </Link>
             <NavLinks links={links} />
+            <Link href="/sok" className="search-link" aria-label="Søk"><Icon name="search" /></Link>
             {viewer ? (
               <Link href="/min-side" className="btn small account">{viewer.displayName}</Link>
             ) : (

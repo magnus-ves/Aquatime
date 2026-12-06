@@ -205,3 +205,27 @@ describe('importnyttelast', () => {
     expect(p.athletes[0]).toMatchObject({ first_name: 'Kari', last_name: 'Nordmann' });
   });
 });
+
+import { estimateStarts, delayMinutes, heatsAhead, seedDelta, formatDelta } from '../src/live.js';
+describe('live', () => {
+  const h = (id: string, status: string, at: string | null) => ({ id, meet_event_id: 'e', number: 1, status, scheduled_at: at });
+  const heats = [h('a', 'official', '2026-12-05T10:00:00Z'), h('b', 'running', '2026-12-05T10:05:00Z'), h('c', 'scheduled', '2026-12-05T10:10:00Z'), h('d', 'scheduled', null)];
+  const now = new Date('2026-12-05T10:08:00Z');
+  it('beregner starttid med forsinkelse', () => {
+    const est = estimateStarts(heats, now);
+    expect(est.get('c')?.toISOString()).toBe('2026-12-05T10:13:00.000Z');
+    expect(est.has('a')).toBe(false);
+    expect(est.has('d')).toBe(false);
+    expect(delayMinutes(heats, now)).toBe(3);
+  });
+  it('teller heat før start', () => {
+    expect(heatsAhead(heats, 'b')).toBe(0);
+    expect(heatsAhead(heats, 'd')).toBe(2);
+  });
+  it('differanse mot påmeldt tid', () => {
+    expect(seedDelta(5800, 5885)).toBe(-85);
+    expect(formatDelta(-85)).toBe('−0,85');
+    expect(formatDelta(6120)).toBe('+1:01,20');
+    expect(seedDelta(null, 5000)).toBeNull();
+  });
+});

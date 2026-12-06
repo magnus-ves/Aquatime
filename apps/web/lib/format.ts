@@ -3,14 +3,14 @@ import type { MeetEvent } from './types';
 
 export function dateNo(d: string | null | undefined, opts: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', year: 'numeric' }) {
   if (!d) return '';
-  return new Intl.DateTimeFormat('nb-NO', opts).format(new Date(d.length === 10 ? d + 'T12:00:00' : d));
+  return new Intl.DateTimeFormat('nb-NO', { timeZone: 'Europe/Oslo', ...opts }).format(new Date(d.length === 10 ? d + 'T12:00:00' : d));
 }
 export function dateRange(a: string, b: string) {
   return a === b ? dateNo(a) : `${dateNo(a, { day: 'numeric', month: 'short' })}–${dateNo(b)}`;
 }
 export function timeNo(d: string | null | undefined) {
   if (!d) return '';
-  return new Intl.DateTimeFormat('nb-NO', { hour: '2-digit', minute: '2-digit' }).format(new Date(d));
+  return new Intl.DateTimeFormat('nb-NO', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Oslo' }).format(new Date(d));
 }
 export function eventTitle(me: MeetEvent) {
   const parts = [me.events?.name_nb ?? 'Øvelse', GENDER[me.gender]];

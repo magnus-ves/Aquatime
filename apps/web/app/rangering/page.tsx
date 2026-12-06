@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { GENDER, formatTime } from '@livredning/core';
-import { supabaseServer } from '@/lib/supabase/server';
+import { getCatalog, getRanking } from '@/lib/publicData';
 import { currentSeason, dateNo } from '@/lib/format';
 import type { AgeClass, EventRow } from '@/lib/types';
 
@@ -12,12 +12,7 @@ type SP = { type?: string; ovelse?: string; kjonn?: string; sesong?: string; kla
 export default async function Rankings({ searchParams }: { searchParams: Promise<SP> }) {
   const sp = await searchParams;
   const type = sp.type ?? 'basseng';
-  const sb = await supabaseServer();
-  const [{ data: evs }, { data: acs }, { data: clubs }] = await Promise.all([
-    sb.from('events').select('*').eq('active', true).order('sort_order'),
-    sb.from('age_classes').select('*').eq('ranked', true).order('sort_order'),
-    sb.from('clubs').select('id, name').order('name'),
-  ]);
+  const { events: evs, classes: acs, clubs } = await getCatalog();
   const events = (evs ?? []) as EventRow[];
   const classes = (acs ?? []) as AgeClass[];
   const gender = (sp.kjonn === 'M' ? 'M' : 'F') as 'F' | 'M';
@@ -33,7 +28,7 @@ export default async function Rankings({ searchParams }: { searchParams: Promise
   let body: React.ReactNode = null;
   if (type === 'basseng') {
     const ev = pool.find((e) => e.id === sp.ovelse) ?? pool[0];
-    const { data, error } = ev ? await sb.rpc('pool_ranking', {
+    const { data, error } = ev ? await getRanking('pool_ranking', {
       p_event: ev.id, p_gender: gender, p_season: season, p_age_class: sp.klasse || null,
       p_club: sp.klubb || null, p_course: sp.bane || null, p_limit: 200,
     }) : { data: [], error: null };
@@ -49,7 +44,7 @@ export default async function Rankings({ searchParams }: { searchParams: Promise
           <label>Basseng<select name="bane" defaultValue={sp.bane ?? ''}><option value="">Begge</option><option value="LCM">50 m</option><option value="SCM">25 m</option></select></label>
           <button className="btn">Vis</button>
         </form>
-        {error && <p className="alert error">{error.message}</p>}
+        {error && <p className="alert error">{error}</p>}
         <RankTable rows={(data ?? []) as any[]} cols={['Tid', 'Stevne']} podium={(r) => <span className="time">{formatTime(r.time_cs)}</span>} render={(r) => [
           <span className="time" key="t">{formatTime(r.time_cs)}</span>,
           <span key="m" className="sub"><Link href={`/stevner/${r.meet_id}`}>{r.meet_name}</Link> · {dateNo(r.date)}</span>,
@@ -59,7 +54,7 @@ export default async function Rankings({ searchParams }: { searchParams: Promise
   } else if (type === 'lag') {
     const ev = poolTeam.find((e) => e.id === sp.ovelse) ?? poolTeam[0];
     const g = (sp.kjonn as any) || 'X';
-    const { data } = ev ? await sb.rpc('pool_team_ranking', { p_event: ev.id, p_gender: ['F', 'M', 'X'].includes(g) ? g : 'X', p_season: season }) : { data: [] };
+    const { data } = ev ? await getRanking('pool_team_ranking', { p_event: ev.id, p_gender: ['F', 'M', 'X'].includes(g) ? g : 'X', p_season: season }) : { data: [] };
     body = (
       <>
         <form className="filters">
@@ -82,7 +77,7 @@ export default async function Rankings({ searchParams }: { searchParams: Promise
     const rolling = !sp.fra && !sp.til && sp.sesong === 'rullerende';
     const from = rolling ? null : sp.fra || (season ? `${season}-01-01` : '2000-01-01');
     const to = rolling ? null : sp.til || (season ? `${season}-12-31` : null);
-    const { data, error } = await sb.rpc('beach_ranking', {
+    const { data, error } = await getRanking('beach_ranking', {
       p_gender: gender, p_event: sp.ovelse || null, p_from: from, p_to: to,
       p_best_n: Number(sp.beste) || null, p_age_class: sp.klasse || null, p_limit: 200,
     });
@@ -98,7 +93,7 @@ export default async function Rankings({ searchParams }: { searchParams: Promise
           <label>Klasse<select name="klasse" defaultValue={sp.klasse ?? ''}><option value="">Alle</option>{classes.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
           <button className="btn">Vis</button>
         </form>
-        {error && <p className="alert error">{error.message}</p>}
+        {error && <p className="alert error">{error}</p>}
         <RankTable rows={(data ?? []) as any[]} cols={['Poeng', 'Stevner']} podium={(r) => <span className="time">{Number(r.points)} p</span>} render={(r) => [
           <b key="p">{Number(r.points)}</b>, <span key="s" className="small">{r.meets_counted}{r.meets_total > r.meets_counted ? ` av ${r.meets_total}` : ''}</span>,
         ]} />
@@ -106,7 +101,7 @@ export default async function Rankings({ searchParams }: { searchParams: Promise
       </>
     );
   } else {
-    const { data } = await sb.rpc('club_ranking', { p_season: season, p_meet: null });
+    const { data } = await getRanking('club_ranking', { p_season: season, p_meet: null });
     body = (
       <>
         <form className="filters"><input type="hidden" name="type" value="klubb" /><SeasonSelect v={season} seasons={seasons} /><button className="btn">Vis</button></form>

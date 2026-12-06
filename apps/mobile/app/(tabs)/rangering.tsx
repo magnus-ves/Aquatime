@@ -2,38 +2,30 @@ import { useEffect, useState } from 'react';
 import { FlatList, Pressable, ScrollView, Text, View } from 'react-native';
 import { formatTime } from '@livredning/core';
 import { sb } from '@/lib/supabase';
+import { useCached } from '@/lib/cache';
 import { C, s } from '@/lib/theme';
 
 /** Nasjonal rangering: basseng (beste tid) og strand (plasseringspoeng siste 12 mnd). */
 export default function Ranking() {
   const [kind, setKind] = useState<'pool' | 'beach'>('pool');
   const [gender, setGender] = useState<'F' | 'M'>('F');
-  const [events, setEvents] = useState<any[]>([]);
+  const { data: events = [] } = useCached('events', async () =>
+    (await sb.from('events').select('id, name_nb, discipline, is_team, measure').eq('active', true).order('sort_order')).data ?? []);
   const [eventId, setEventId] = useState<string | null>(null);
-  const [rows, setRows] = useState<any[]>([]);
-  const [loading, setLoading] = useState(false);
 
-  useEffect(() => {
-    sb.from('events').select('id, name_nb, discipline, is_team, measure').eq('active', true).order('sort_order').then(({ data }) => setEvents(data ?? []));
-  }, []);
   const list = events.filter((e) => e.discipline === kind && !e.is_team);
   useEffect(() => { if (list.length && !list.some((e) => e.id === eventId)) setEventId(kind === 'beach' ? null : list[0].id); }, [kind, events]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  useEffect(() => {
-    (async () => {
-      setLoading(true);
-      if (kind === 'pool') {
-        if (!eventId) { setRows([]); setLoading(false); return; }
-        const { data } = await sb.rpc('pool_ranking', { p_event: eventId, p_gender: gender, p_season: new Date().getFullYear() });
-        setRows(data ?? []);
-      } else {
-        const from = new Date(Date.now() - 365 * 864e5).toISOString().slice(0, 10);
-        const { data } = await sb.rpc('beach_ranking', { p_gender: gender, p_event: eventId, p_from: from, p_best_n: 5 });
-        setRows(data ?? []);
-      }
-      setLoading(false);
-    })();
-  }, [kind, gender, eventId]);
+  const { data: rows = [], loading } = useCached(`rank:${kind}:${gender}:${eventId ?? ''}`, async () => {
+    if (kind === 'pool') {
+      if (!eventId) return [];
+      const { data } = await sb.rpc('pool_ranking', { p_event: eventId, p_gender: gender, p_season: new Date().getFullYear() });
+      return data ?? [];
+    }
+    const from = new Date(Date.now() - 365 * 864e5).toISOString().slice(0, 10);
+    const { data } = await sb.rpc('beach_ranking', { p_gender: gender, p_event: eventId, p_from: from, p_best_n: 5 });
+    return data ?? [];
+  });
 
   const Chip = ({ on, label, onPress }: { on: boolean; label: string; onPress: () => void }) => (
     <Pressable onPress={onPress} style={[s.chip, on && s.chipOn]}><Text style={{ color: on ? '#fff' : C.ink, fontWeight: '600' }}>{label}</Text></Pressable>

@@ -6,12 +6,13 @@ import { eventTitle } from '@/lib/format';
 import type { Heat, Meet, MeetEvent } from '@/lib/types';
 import { Icon } from '../Icon';
 import { currentHeat, useMeetLive } from './useMeetLive';
+import type { LiveSnapshot } from './liveData';
 import { ResultValue } from './ResultCell';
 
 /** Forsidens live-panel: heatet som svømmes nå, sortert etter plassering når tidene kommer. */
-export function LiveSpotlight({ meet, meetEvents, initialHeats }: { meet: Meet; meetEvents: MeetEvent[]; initialHeats: Heat[] }) {
+export function LiveSpotlight({ meet, meetEvents, initial }: { meet: Meet; meetEvents: MeetEvent[]; initial: LiveSnapshot }) {
   const ids = useMemo(() => meetEvents.map((m) => m.id), [meetEvents]);
-  const live = useMeetLive(meet.id, initialHeats, ids);
+  const live = useMeetLive(meet.id, initial.heats, ids, initial);
   const meById = useMemo(() => new Map(meetEvents.map((m) => [m.id, m])), [meetEvents]);
   const order = (h: Heat) => (meById.get(h.meet_event_id)?.number ?? 0) * 1000 + h.number;
   const cur = currentHeat(live.heats, order);

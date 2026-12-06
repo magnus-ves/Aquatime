@@ -1,7 +1,4 @@
 /* Aqua Time – rent, klart og presist. Én font (Manrope), få farger, mye luft. Ingen skygger eller fargeoverganger. */
-@font-face { font-family: 'Manrope'; src: url('/fonts/manrope-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-display: swap; }
-@font-face { font-family: 'Manrope'; src: url('/fonts/manrope-latin-500-normal.woff2') format('woff2'); font-weight: 500; font-display: swap; }
-@font-face { font-family: 'Manrope'; src: url('/fonts/manrope-latin-700-normal.woff2') format('woff2'); font-weight: 700; font-display: swap; }
 
 :root {
   /* merkevaretokens */
@@ -43,8 +40,8 @@
   --space-8: 32px;
   --space-16: 64px;
   --shadow: none;
-  --font: Manrope, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --mono: Manrope, system-ui, sans-serif;
+  --font: var(--font-manrope), Manrope, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --mono: var(--font-manrope), Manrope, system-ui, sans-serif;
   --page: 1200px;
 }
 @media (prefers-color-scheme: dark) {
@@ -546,3 +543,40 @@ td.empty, .table .empty { border: 0; }
 .feed-grid > .post + .post { margin-top: 0; }
 .show-sm { display: none; }
 @media (max-width: 720px) { .show-sm { display: block; } }
+
+/* ---------------------------------------------------------------- live: søk, forsinkelse, mine utøvere, differanse */
+.live-bar .search { width: 240px; height: 36px; font-size: 14px; }
+@media (max-width: 720px) { .live-bar .search { width: 100%; order: 10; } }
+.lane-row .res { display: grid; justify-items: end; gap: 2px; }
+.delta { font-size: 12px; font-weight: 700; color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.delta.faster { color: var(--green); }
+.delta b { font-weight: 700; letter-spacing: 0.04em; }
+.mine { margin-bottom: 32px; }
+.mine-list { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+.mine-card { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 14px 16px; border-radius: var(--radius-lg); background: var(--surface); border: 1px solid var(--line); }
+.mine-card .who { min-width: 0; }
+.mine-card .who b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mine-card .who span { display: block; font-size: 13px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mine-card .when { text-align: right; display: grid; gap: 2px; }
+.mine-card .when b { font-size: 14px; }
+.mine-card .when span { font-size: 13px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.mine-card.now { background: var(--deep); border-color: var(--deep); color: #fff; }
+.mine-card.now .lane { background: var(--foam); color: var(--deep); }
+.mine-card.now .who span { color: rgba(255, 255, 255, 0.7); }
+.mine-card.now .when b { color: var(--foam); }
+
+/* ---------------------------------------------------------------- søk */
+.search-link { color: rgba(255, 255, 255, 0.8); display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--radius-sm); }
+.search-link:hover { color: #fff; background: var(--deep-2); }
+@media (max-width: 860px) { .search-link { margin-left: auto; } .topbar-inner .account { margin-left: 0; } }
+.search-big { display: flex; align-items: center; gap: 12px; background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius-lg); padding: 8px 8px 8px 20px; max-width: 760px; }
+.search-big:focus-within { border-color: var(--pool); outline: 2px solid var(--pool); outline-offset: -1px; }
+.search-big .ico { color: var(--ink-2); width: 22px; height: 22px; }
+.search-big input { flex: 1; border: 0; height: 48px; font-size: 18px; outline: none; background: transparent; padding: 0; }
+.search-big input:focus { outline: none; }
+.hit { display: flex; gap: 14px; align-items: center; padding: 14px 16px; border-radius: var(--radius-lg); background: var(--surface); border: 1px solid var(--line); color: var(--ink); min-width: 0; }
+.hit:hover { border-color: var(--ink-3); text-decoration: none; }
+.hit > span:last-child { min-width: 0; display: grid; }
+.hit b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hit b + span { font-size: 13px; color: var(--ink-2); }
+.lane-row.me .place:not(.p1), .lane-row.me .lane { background: var(--surface); }

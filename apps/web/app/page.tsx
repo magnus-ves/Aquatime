@@ -1,11 +1,11 @@
 import Link from 'next/link';
-import { supabaseServer } from '@/lib/supabase/server';
+import { getHomeMeets, getLiveSnapshot, getPublicMeet } from '@/lib/publicData';
 import { MeetCard } from '@/components/MeetCard';
 import { FeedList } from '@/components/feed/FeedList';
 import { Icon } from '@/components/Icon';
 import { LiveSpotlight } from '@/components/live/LiveSpotlight';
 import { dateNo } from '@/lib/format';
-import type { Heat, Meet, MeetEvent } from '@/lib/types';
+import type { Meet, MeetEvent } from '@/lib/types';
 
 export const dynamic = 'force-dynamic';
 
@@ -25,25 +25,17 @@ function Lanes() {
 }
 
 export default async function Home() {
-  const sb = await supabaseServer();
   const today = new Date().toISOString().slice(0, 10);
-  const [{ data: live }, { data: upcoming }, { data: recent }] = await Promise.all([
-    sb.from('meets').select('*').eq('status', 'running').order('start_date'),
-    sb.from('meets').select('*').gte('start_date', today).neq('status', 'running').order('start_date').limit(4),
-    sb.from('meets').select('*').in('status', ['approved', 'locked']).order('start_date', { ascending: false }).limit(4),
-  ]);
-  const liveMeets = (live ?? []) as Meet[];
-  const next = ((upcoming ?? []) as Meet[])[0];
+  const { live, upcoming, recent } = await getHomeMeets(today);
+  const liveMeets = live as Meet[];
+  const next = (upcoming as Meet[])[0];
 
   let spotlight: React.ReactNode = null;
   if (liveMeets[0]) {
     const m = liveMeets[0];
-    const { data: mes } = await sb.from('meet_events').select('*, events(*), age_classes(*)').eq('meet_id', m.id).order('number');
-    const meetEvents = (mes ?? []) as MeetEvent[];
-    const { data: hs } = meetEvents.length
-      ? await sb.from('heats').select('*').in('meet_event_id', meetEvents.map((x) => x.id)).order('number')
-      : { data: [] };
-    spotlight = <LiveSpotlight meet={m} meetEvents={meetEvents} initialHeats={(hs ?? []) as Heat[]} />;
+    const { meetEvents } = await getPublicMeet(m.id);
+    const snap = await getLiveSnapshot(m.id, meetEvents.map((x: any) => x.id));
+    spotlight = <LiveSpotlight meet={m} meetEvents={meetEvents as MeetEvent[]} initial={snap} />;
   } else if (next) {
     spotlight = (
       <div className="spotlight idle">

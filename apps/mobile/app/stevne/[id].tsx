@@ -1,63 +1,80 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
+import { useEffect, useMemo, useState } from 'react';
+import { AppState, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { Stack, useLocalSearchParams } from 'expo-router';
-import { HEAT_STATUS, RESULT_CODE, formatTime } from '@livredning/core';
+import { HEAT_STATUS, RESULT_CODE, delayMinutes, estimateStarts, fetchHeats, fetchResults, fetchSnapshot, formatDelta, formatTime, seedDelta } from '@livredning/core';
 import { sb } from '@/lib/supabase';
+import { useCached } from '@/lib/cache';
+
+const clock = (d: Date) => d.toLocaleTimeString('nb-NO', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Oslo' });
 import { C, s } from '@/lib/theme';
 import { eventTitle } from '@/lib/format';
 
 /** Live: øvelser med heat, startlister og resultater som oppdateres i sanntid. */
 export default function MeetLive() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const [meet, setMeet] = useState<any>(null);
-  const [events, setEvents] = useState<any[]>([]);
-  const [heats, setHeats] = useState<any[]>([]);
-  const [lanes, setLanes] = useState<any[]>([]);
-  const [results, setResults] = useState<any[]>([]);
   const [open, setOpen] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [now, setNow] = useState(() => new Date());
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    const [{ data: m }, { data: mes }, { data: rs }] = await Promise.all([
+  // Siste kjente stevne vises med en gang; deretter holdes det ferskt med sanntid.
+  const { data, setData, loading, reload: load } = useCached(`meet:${id}`, async () => {
+    const [{ data: m }, { data: mes }] = await Promise.all([
       sb.from('meets').select('*').eq('id', id).single(),
       sb.from('meet_events').select('*, events(name_nb, measure, discipline), age_classes(name)').eq('meet_id', id).order('number'),
-      sb.from('results_public').select('*').eq('meet_id', id),
     ]);
-    setMeet(m); setEvents(mes ?? []); setResults(rs ?? []);
-    const ids = (mes ?? []).map((x: any) => x.id);
-    if (ids.length) {
-      const { data: hs } = await sb.from('heats').select('*').in('meet_event_id', ids).order('number');
-      setHeats(hs ?? []);
-      const hids = (hs ?? []).map((h: any) => h.id);
-      if (hids.length) {
-        const { data: ls } = await sb.from('heat_lanes').select('heat_id, lane, entry_id, entries(athlete_id, team_id)').in('heat_id', hids);
-        const aids = [...new Set((ls ?? []).map((l: any) => l.entries?.athlete_id).filter(Boolean))];
-        const tids = [...new Set((ls ?? []).map((l: any) => l.entries?.team_id).filter(Boolean))];
-        const [{ data: ap }, { data: tm }] = await Promise.all([
-          aids.length ? sb.from('athletes_public').select('id, display_name, club_name').in('id', aids) : Promise.resolve({ data: [] as any[] }),
-          tids.length ? sb.from('teams').select('id, name').in('id', tids) : Promise.resolve({ data: [] as any[] }),
-        ]);
-        const an = new Map((ap ?? []).map((a: any) => [a.id, a])), tn = new Map((tm ?? []).map((t: any) => [t.id, t]));
-        setLanes((ls ?? []).map((l: any) => {
-          const a: any = an.get(l.entries?.athlete_id), t: any = tn.get(l.entries?.team_id);
-          return { ...l, name: a?.display_name ?? t?.name ?? '–', club: a?.club_name ?? '' };
-        }));
-      }
-    }
-    setLoading(false);
-  }, [id]);
+    const snap = await fetchSnapshot<any, any>(sb, id, (mes ?? []).map((x: any) => x.id));
+    return { meet: m, events: mes ?? [], ...snap };
+  });
+  const meet = data?.meet;
+  const events: any[] = data?.events ?? [];
+  const heats: any[] = data?.heats ?? [];
+  const lanes: any[] = data?.lanes ?? [];
+  const results: any[] = data?.results ?? [];
 
   useEffect(() => {
-    load();
-    const ch = sb.channel(`m-${id}`).on('postgres_changes', { event: '*', schema: 'public', table: 'live_updates', filter: `meet_id=eq.${id}` }, () => load()).subscribe();
-    const t = setInterval(load, 30000);
-    return () => { sb.removeChannel(ch); clearInterval(t); };
-  }, [id, load]);
+    // Bare øvelsen som endret seg hentes på nytt, og hendelser som kommer tett slås sammen.
+    const pending = new Set<string>();
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const flush = async () => {
+      timer = null;
+      const evs = [...pending]; pending.clear();
+      for (const meId of evs) {
+        const [hs, rs] = await Promise.all([fetchHeats<any>(sb, [meId]), fetchResults<any>(sb, id, meId)]);
+        setData((d) => d && {
+          ...d,
+          heats: [...d.heats.filter((h: any) => h.meet_event_id !== meId), ...hs],
+          results: [...d.results.filter((r: any) => r.meet_event_id !== meId), ...rs],
+        });
+      }
+    };
+    const ch = sb.channel(`m-${id}`)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'live_updates', filter: `meet_id=eq.${id}` }, (p: any) => {
+        const meId = p.new?.meet_event_id;
+        if (!meId) { load(); return; }
+        pending.add(meId);
+        if (!timer) timer = setTimeout(flush, 250);
+      })
+      .subscribe();
+    // Når appen kommer tilbake i forgrunnen: hent alt én gang (sanntid kan ha vært borte).
+    const sub = AppState.addEventListener('change', (st) => { if (st === 'active') load(); });
+    const tick = setInterval(() => setNow(new Date()), 30000);
+    return () => { sb.removeChannel(ch); sub.remove(); clearInterval(tick); if (timer) clearTimeout(timer); };
+  }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const current = useMemo(() => heats.find((h) => ['marshalling', 'running'].includes(h.status)), [heats]);
+  const resultByEntry = useMemo(() => new Map(results.filter((r) => r.entry_id).map((r) => [r.entry_id, r])), [results]);
+  const lanesByHeat = useMemo(() => {
+    const m = new Map<string, any[]>();
+    for (const l of lanes) { if (!m.has(l.heat_id)) m.set(l.heat_id, []); m.get(l.heat_id)!.push(l); }
+    for (const v of m.values()) v.sort((a, b) => a.lane - b.lane);
+    return m;
+  }, [lanes]);
+  const evNo = useMemo(() => new Map(events.map((e) => [e.id, e.number])), [events]);
+  const inOrder = useMemo(() => [...heats].sort((a, b) => (evNo.get(a.meet_event_id) ?? 0) * 1000 + a.number - ((evNo.get(b.meet_event_id) ?? 0) * 1000 + b.number)), [heats, evNo]);
+  const estimates = useMemo(() => estimateStarts(inOrder, now), [inOrder, now]);
+  const delay = delayMinutes(inOrder, now);
+
+  const current = useMemo(() => inOrder.find((h) => h.status === 'running') ?? inOrder.find((h) => h.status === 'marshalling'), [inOrder]);
   if (!meet) return <Text style={s.empty}>Laster …</Text>;
-  const resultFor = (entryId: string) => results.find((r) => r.entry_id === entryId);
+  const resultFor = (entryId: string) => resultByEntry.get(entryId);
 
   return (
     <ScrollView style={s.screen} contentContainerStyle={s.pad} refreshControl={<RefreshControl refreshing={loading} onRefresh={load} />}>
@@ -68,6 +85,7 @@ export default function MeetLive() {
           <View style={[s.card, { backgroundColor: C.navy }]}>
             <Text style={{ color: C.yellow, fontWeight: '800' }}>{HEAT_STATUS[current.status].toUpperCase()}</Text>
             <Text style={{ color: '#fff', fontSize: 18, fontWeight: '700' }}>{me?.number}. {me && eventTitle(me)} – heat {current.number}</Text>
+            <Text style={{ color: 'rgba(255,255,255,0.7)', marginTop: 4 }}>{delay > 2 ? `${delay} min forsinket` : 'I rute'}</Text>
           </View>
         );
       })()}
@@ -89,14 +107,17 @@ export default function MeetLive() {
               </View>
             )) : hs.map((h) => (
               <View key={h.id} style={{ marginTop: 8 }}>
-                <Text style={[s.muted, { fontWeight: '700' }]}>Heat {h.number} · {HEAT_STATUS[h.status]}</Text>
-                {lanes.filter((l) => l.heat_id === h.id).sort((a, b) => a.lane - b.lane).map((l) => {
+                <Text style={[s.muted, { fontWeight: '700' }]}>Heat {h.number} · {HEAT_STATUS[h.status]}{estimates.get(h.id) && h.status !== 'running' ? ` · ca. ${clock(estimates.get(h.id)!)}` : ''}</Text>
+                {(lanesByHeat.get(h.id) ?? []).map((l) => {
                   const r = resultFor(l.entry_id);
                   return (
                     <View key={l.entry_id} style={[s.between, { paddingVertical: 4 }]}>
                       <Text style={[s.mono, { width: 28 }]}>{l.lane}</Text>
                       <View style={{ flex: 1 }}><Text style={s.body}>{l.name}</Text>{!!l.club && <Text style={s.muted}>{l.club}</Text>}</View>
-                      <Text style={s.mono}>{r ? (r.code !== 'OK' ? RESULT_CODE[r.code] : formatTime(r.time_cs)) : ''}</Text>
+                      <View style={{ alignItems: 'flex-end' }}>
+                        <Text style={s.mono}>{r ? (r.code !== 'OK' ? RESULT_CODE[r.code] : formatTime(r.time_cs)) : l.entry_time_cs ? formatTime(l.entry_time_cs) : ''}</Text>
+                        {(() => { const d = r?.code === 'OK' ? seedDelta(r.time_cs, l.entry_time_cs) : null; return d != null ? <Text style={{ fontSize: 12, fontWeight: '700', color: d < 0 ? C.green : C.ink2 }}>{formatDelta(d)}</Text> : null; })()}
+                      </View>
                     </View>
                   );
                 })}

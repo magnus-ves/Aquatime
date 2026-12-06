@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { supabaseServer } from '@/lib/supabase/server';
+import { getMeetsForYear } from '@/lib/publicData';
 import { MeetCard } from '@/components/MeetCard';
 import { dateNo } from '@/lib/format';
 import type { Meet } from '@/lib/types';
@@ -11,11 +11,7 @@ export default async function Meets({ searchParams }: { searchParams: Promise<{ 
   const sp = await searchParams;
   const thisYear = new Date().getFullYear();
   const year = Number(sp.ar) || thisYear;
-  const sb = await supabaseServer();
-  let q = sb.from('meets').select('*').gte('start_date', `${year}-01-01`).lte('start_date', `${year}-12-31`).order('start_date');
-  if (sp.type) q = q.eq('kind', sp.type);
-  const { data } = await q;
-  const meets = (data ?? []) as Meet[];
+  const meets = (await getMeetsForYear(year, sp.type ?? '')).filter((m: any) => m.status !== 'draft') as Meet[];
   const byMonth = new Map<string, Meet[]>();
   for (const m of meets) {
     const k = m.start_date.slice(0, 7);

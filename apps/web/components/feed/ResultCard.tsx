@@ -47,7 +47,8 @@ export async function resultCardPng(r: CardResult): Promise<Blob> {
     const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = '/brand/aquatime-on-dark.svg';
   });
   if (logo) { const h = 64, w = (logo.naturalWidth / logo.naturalHeight || 4) * h; g.drawImage(logo, 80, 1206, w, h); }
-  const font = (w: number, px: number) => `${w} ${px}px Manrope, system-ui, sans-serif`;
+  const family = getComputedStyle(document.body).fontFamily || "system-ui, sans-serif";
+  const font = (w: number, px: number) => `${w} ${px}px ${family}`;
   g.fillStyle = '#67e8f9'; g.font = font(500, 36);
   if ('letterSpacing' in g) (g as any).letterSpacing = '4px';
   g.fillText(t.event.toUpperCase(), 80, 640);

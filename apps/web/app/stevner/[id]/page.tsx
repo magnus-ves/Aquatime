@@ -6,38 +6,47 @@ import { getViewer } from '@/lib/auth';
 import { dateNo, dateRange } from '@/lib/format';
 import { statusBadge } from '@/components/MeetCard';
 import { LiveMeet } from '@/components/live/LiveMeet';
+import { fetchSnapshot, type LiveSnapshot } from '@/components/live/liveData';
+import { getLiveSnapshot, getPublicMeet } from '@/lib/publicData';
 import { FeedList } from '@/components/feed/FeedList';
 import { Icon } from '@/components/Icon';
-import type { Heat, Meet, MeetEvent } from '@/lib/types';
+import type { Meet, MeetEvent } from '@/lib/types';
 
 export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const sb = await supabaseServer();
-  const { data } = await sb.from('meets').select('name').eq('id', id).maybeSingle();
-  return { title: data?.name ?? 'Stevne' };
+  const { meet } = await getPublicMeet(id);
+  return { title: meet?.name ?? 'Stevne' };
 }
 
 export default async function MeetPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const sb = await supabaseServer();
-  const [{ data: meet }, { data: mes }, viewer] = await Promise.all([
-    sb.from('meets').select('*, clubs:organizer_club_id(name), cups(name)').eq('id', id).maybeSingle(),
-    sb.from('meet_events').select('*, events(*), age_classes(*)').eq('meet_id', id).order('number'),
-    getViewer(),
-  ]);
-  if (!meet) notFound();
-  const meetEvents = (mes ?? []) as MeetEvent[];
-  const { data: hs } = meetEvents.length
-    ? await sb.from('heats').select('*').in('meet_event_id', meetEvents.map((m) => m.id)).order('number')
-    : { data: [] };
+  // Offentlige stevner kommer fra mellomlageret; kladder hentes med brukerens egen tilgang.
+  const [pub, viewer] = await Promise.all([getPublicMeet(id), getViewer()]);
+  let meet: any = pub.meet;
+  let meetEvents = pub.meetEvents as MeetEvent[];
+  let initial: LiveSnapshot;
+  if (meet) {
+    initial = await getLiveSnapshot(id, meetEvents.map((x) => x.id));
+  } else {
+    if (!viewer) notFound();
+    const sb = await supabaseServer();
+    const [{ data: dm }, { data: mes }] = await Promise.all([
+      sb.from('meets').select('*, clubs:organizer_club_id(name), cups(name)').eq('id', id).maybeSingle(),
+      sb.from('meet_events').select('*, events(*), age_classes(*)').eq('meet_id', id).order('number'),
+    ]);
+    if (!dm) notFound();
+    meet = dm; meetEvents = (mes ?? []) as MeetEvent[];
+    initial = await fetchSnapshot(sb, id, meetEvents.map((x) => x.id));
+  }
   const m = meet as Meet & { clubs: { name: string } | null; cups: { name: string } | null };
   const roles = viewer?.meetRoles.filter((r) => r.meet_id === id).map((r) => r.role) ?? [];
   const isOrganizer = viewer?.isAdmin || roles.includes('organizer') ||
     !!viewer?.clubs.some((c) => c.club_id === m.organizer_club_id && c.role === 'club_admin');
   let follows: string[] = [];
   if (viewer) {
+    const sb = await supabaseServer();
     const { data } = await sb.from('follows').select('target_id').eq('user_id', viewer.id).eq('target_type', 'athlete');
     follows = (data ?? []).map((f) => f.target_id);
   }
@@ -86,7 +95,7 @@ export default async function MeetPage({ params }: { params: Promise<{ id: strin
     );
   }
   return (
-    <LiveMeet meet={m} meetEvents={meetEvents} initialHeats={(hs ?? []) as Heat[]} follows={follows} loggedIn={!!viewer} header={header}>
+    <LiveMeet meet={m} meetEvents={meetEvents} initial={initial} follows={follows} loggedIn={!!viewer} header={header}>
       {feed}
     </LiveMeet>
   );
