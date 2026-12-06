@@ -20,7 +20,7 @@ export default async function Search({ searchParams }: { searchParams: Promise<{
   const none = term.length >= 2 && !athletes.length && !clubs.length && !meets.length;
   return (
     <main className="page">
-      <div className="page-head"><div><span className="eyebrow">Søk</span><h1>Finn utøver, klubb eller stevne</h1></div></div>
+      <div className="page-head"><div><h1>Finn utøver, klubb eller stevne</h1></div></div>
       <form className="search-big" role="search">
         <Icon name="search" />
         <input name="q" type="search" defaultValue={q} placeholder="Navn, klubb, stevne eller sted" autoFocus aria-label="Søk" />

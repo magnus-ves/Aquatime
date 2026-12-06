@@ -21,17 +21,18 @@ export default function Profile() {
     if (!session) return;
     (async () => {
       const uid = session.user.id;
-      const { data: g } = await sb.from('guardians').select('athlete_id').eq('user_id', uid);
+      // Alt som ikke avhenger av hverandre hentes samtidig.
+      const [{ data: g }, { data: f }, { data: t }] = await Promise.all([
+        sb.from('guardians').select('athlete_id').eq('user_id', uid),
+        sb.from('follows').select('*').eq('user_id', uid),
+        sb.from('push_tokens').select('token').eq('user_id', uid).limit(1),
+      ]);
+      setFollows(f ?? []); setPush(!!t?.length);
       const ids = (g ?? []).map((x: any) => x.athlete_id);
       const { data: a } = await sb.from('athletes').select('id, first_name, last_name, birth_year, clubs(name)').or([`user_id.eq.${uid}`, ...(ids.length ? [`id.in.(${ids.join(',')})`] : [])].join(','));
       setAthletes(a ?? []);
-      const b: Record<string, any[]> = {};
-      for (const x of a ?? []) { const { data } = await sb.rpc('athlete_bests', { p_athlete: x.id }); b[x.id] = data ?? []; }
-      setBests(b);
-      const { data: f } = await sb.from('follows').select('*').eq('user_id', uid);
-      setFollows(f ?? []);
-      const { data: t } = await sb.from('push_tokens').select('token').eq('user_id', uid).limit(1);
-      setPush(!!t?.length);
+      const all = await Promise.all((a ?? []).map((x: any) => sb.rpc('athlete_bests', { p_athlete: x.id })));
+      setBests(Object.fromEntries((a ?? []).map((x: any, i: number) => [x.id, all[i].data ?? []])));
     })();
   }, [session]);
 

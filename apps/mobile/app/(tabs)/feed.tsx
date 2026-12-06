@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback } from 'react';
 import { Alert, FlatList, Image, Pressable, RefreshControl, Share, Text, View } from 'react-native';
 import { Link, useFocusEffect } from 'expo-router';
 import { formatTime } from '@livredning/core';
 import { sb, imageUrl } from '@/lib/supabase';
 import { useMe } from '@/lib/auth';
+import { useCached } from '@/lib/cache';
 import { C, s } from '@/lib/theme';
 import { dateNo } from '@/lib/format';
 
@@ -11,10 +12,8 @@ const REACTIONS: [string, string][] = [['heia', '🙌'], ['fire', '🔥'], ['str
 
 export default function Feed() {
   const { session } = useMe();
-  const [posts, setPosts] = useState<any[]>([]);
-  const [loading, setLoading] = useState(false);
-  const load = useCallback(async () => {
-    setLoading(true);
+  // Siste feed vises med en gang fra telefonen, og oppdateres i bakgrunnen.
+  const { data: cached, setData: setPosts, loading, reload: load } = useCached('feed', async () => {
     const { data } = await sb.from('posts')
       .select('*, post_images(id, storage_path, width, height, sort_order, photo_tags(athlete_id)), reactions(kind, user_id), comments(count)')
       .is('hidden_reason', null).order('created_at', { ascending: false }).limit(40);
@@ -26,17 +25,22 @@ export default function Feed() {
       resultIds.length ? sb.from('results_public').select('*, meets(name), meet_events(events(name_nb))').in('id', resultIds) : Promise.resolve({ data: [] as any[] }),
     ]);
     const pm = new Map((profs ?? []).map((p: any) => [p.id, p.display_name])), rm = new Map((res ?? []).map((r: any) => [r.id, r]));
-    setPosts(list.map((p) => ({ ...p, author: pm.get(p.author_id) || 'Medlem', result: p.result_id ? rm.get(p.result_id) : null })));
-    setLoading(false);
-  }, []);
+    return list.map((p) => ({ ...p, author: pm.get(p.author_id) || 'Medlem', result: p.result_id ? rm.get(p.result_id) : null }));
+  });
+  const posts = cached ?? [];
   useFocusEffect(useCallback(() => { load(); }, [load]));
 
   async function react(p: any, kind: string) {
     if (!session) return Alert.alert('Logg inn for å reagere');
-    const mine = p.reactions.some((r: any) => r.kind === kind && r.user_id === session.user.id);
-    if (mine) await sb.from('reactions').delete().match({ post_id: p.id, kind, user_id: session.user.id });
-    else await sb.from('reactions').insert({ post_id: p.id, kind });
-    load();
+    const uid = session.user.id;
+    const mine = p.reactions.some((r: any) => r.kind === kind && r.user_id === uid);
+    // Vis reaksjonen med en gang, lagre i bakgrunnen.
+    setPosts((list) => list?.map((x) => x.id !== p.id ? x : {
+      ...x, reactions: mine ? x.reactions.filter((r: any) => !(r.kind === kind && r.user_id === uid)) : [...x.reactions, { kind, user_id: uid }],
+    }));
+    const { error } = mine ? await sb.from('reactions').delete().match({ post_id: p.id, kind, user_id: uid })
+      : await sb.from('reactions').insert({ post_id: p.id, kind });
+    if (error) load();
   }
   function report(p: any) {
     Alert.alert('Rapporter innlegg', 'Hva gjelder det?', [
@@ -54,7 +58,7 @@ export default function Feed() {
         ListHeaderComponent={session ? (
           <Link href="/ny-post" asChild><Pressable style={[s.btn, { marginBottom: 12 }]}><Text style={s.btnText}>Del noe fra stevnet</Text></Pressable></Link>
         ) : undefined}
-        ListEmptyComponent={<Text style={s.empty}>{loading ? 'Laster …' : 'Ingen innlegg ennå.'}</Text>}
+        ListEmptyComponent={<Text style={s.empty}>{loading || !cached ? 'Laster …' : 'Ingen innlegg ennå.'}</Text>}
         renderItem={({ item: p }) => (
           <View style={s.card}>
             <View style={s.between}><Text style={[s.body, { fontWeight: '700' }]}>{p.author}</Text><Text style={s.muted}>{dateNo(p.created_at)}</Text></View>

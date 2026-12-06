@@ -21,7 +21,6 @@ export default async function Entry({ params, searchParams }: { params: Promise<
   if (!meet || !club) notFound();
   return (
     <main className="page">
-      <span className="eyebrow">Påmelding · {club.name}</span>
       <h1>{meet.name}</h1>
       <p className="muted">{dateNo(meet.start_date)} · {meet.status === 'entries_open' ? `Påmeldingen er åpen${meet.entry_deadline ? ` til ${dateNo(meet.entry_deadline, { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}` : ''}` : 'Påmeldingen er stengt'}
         {meet.relay_change_deadline ? ` · stafettrekkefølge kan endres til ${dateNo(meet.relay_change_deadline, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}` : ''}</p>

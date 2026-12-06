@@ -55,7 +55,6 @@ export default async function MeetPage({ params }: { params: Promise<{ id: strin
     <>
       <div className="top">
         <div style={{ minWidth: 0, flex: '1 1 420px' }}>
-          <span className="eyebrow">{MEET_KIND[m.kind]} · {COURSE[m.course] ?? m.course}</span>
           <h1>{m.name}</h1>
           <div className="meta">
             <span><Icon name="calendar" />{dateRange(m.start_date, m.end_date)}</span>

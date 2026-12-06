@@ -19,7 +19,6 @@ export default async function Cup({ params, searchParams }: { params: Promise<{ 
   if (!cup) notFound();
   return (
     <main className="page">
-      <span className="eyebrow">Cup · sesong {cup.season}</span>
       <h1>{cup.name}</h1>
       <p className="muted">{cup.best_n ? `De beste ${cup.best_n} stevnene teller.` : 'Alle stevner teller.'} Stillingen oppdateres når NLS godkjenner hvert stevne.</p>
       <div className="tabs">{(['F', 'M'] as const).map((g) => <Link key={g} href={`/cup/${id}?kjonn=${g}`} className={gender === g ? 'active' : ''}>{GENDER[g]}</Link>)}</div>

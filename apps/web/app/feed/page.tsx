@@ -17,9 +17,7 @@ export default async function Feed({ searchParams }: { searchParams: Promise<{ v
     <main className="page narrow">
       <div className="page-head">
         <div>
-          <span className="eyebrow">Feed</span>
           <h1>Fra bassengkanten</h1>
-          <p>Resultatkort, bilder og heiarop fra klubber og stevner.</p>
         </div>
       </div>
       <div className="row between" style={{ marginBottom: 16 }}>

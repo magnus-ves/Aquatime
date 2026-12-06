@@ -23,7 +23,7 @@ export default async function Club({ params }: { params: Promise<{ id: string }>
   return (
     <main className="page">
       <div className="row between">
-        <div><span className="eyebrow">Klubb{club.krets ? ` · ${club.krets}` : ''}</span><h1>{club.name}</h1>
+        <div><h1>{club.name}</h1>
           {pos && <p className="muted">Nr. {pos.rank} på klubbrangeringen {currentSeason()} med {Number(pos.points)} poeng</p>}</div>
         <FollowButton type="club" id={id} initial={!!follow} loggedIn={!!viewer} />
       </div>

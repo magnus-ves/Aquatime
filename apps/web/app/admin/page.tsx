@@ -9,7 +9,7 @@ export default async function Page() {
   if (!v.isAdmin) return <main className="page narrow"><p className="alert error">Denne siden er bare for NLS-administratorer.</p></main>;
   return (
     <main className="page">
-      <span className="eyebrow">Norges Livredningsselskap</span><h1>Administrasjon</h1>
+<h1>Administrasjon</h1>
       <AdminPanel />
     </main>
   );

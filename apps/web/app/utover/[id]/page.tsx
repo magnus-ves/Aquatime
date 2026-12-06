@@ -37,7 +37,6 @@ export default async function Athlete({ params }: { params: Promise<{ id: string
         <div className="row" style={{ gap: 20, flexWrap: 'nowrap', minWidth: 0 }}>
           <span className="avatar" style={{ width: 72, height: 72, fontSize: 24 }}>{initials(a.display_name)}</span>
           <div style={{ minWidth: 0 }}>
-            <span className="eyebrow">Utøver</span>
             <h1>{a.display_name}</h1>
             <p>Født {a.birth_year}{a.club_id ? <> · <Link href={`/klubb/${a.club_id}`}>{a.club_name}</Link></> : null}</p>
           </div>

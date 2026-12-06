@@ -21,7 +21,6 @@ export default async function Organizer() {
   const { data: cups } = await sb.from('cups').select('id, name, season').order('season', { ascending: false });
   return (
     <main className="page">
-      <span className="eyebrow">Arrangør og funksjonær</span>
       <h1>Mine stevner</h1>
       <div className="grid cols-3">{((data ?? []) as Meet[]).map((m) => (
         <div key={m.id} className="stack"><MeetCard meet={m} />

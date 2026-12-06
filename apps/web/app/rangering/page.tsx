@@ -120,9 +120,7 @@ export default async function Rankings({ searchParams }: { searchParams: Promise
     <main className="page">
       <div className="page-head">
         <div>
-          <span className="eyebrow">Nasjonal rangering</span>
           <h1>Rangering</h1>
-          <p>Bygges automatisk fra resultater NLS har godkjent. Klasser til og med 10 år er aldri med.</p>
         </div>
         <nav className="segmented">{tabs.map((t) => <Link key={t.k} href={`/rangering?type=${t.k}`} className={type === t.k ? 'active' : ''}>{t.l}</Link>)}</nav>
       </div>

@@ -39,7 +39,6 @@ export default async function Home() {
   } else if (next) {
     spotlight = (
       <div className="spotlight idle">
-        <span className="eyebrow">Neste stevne</span>
         <span className="big-date">{dateNo(next.start_date, { day: 'numeric', month: 'short' })}</span>
         <Link className="name" href={`/stevner/${next.id}`}>{next.name}</Link>
         <span className="muted" style={{ color: 'rgba(255,255,255,.65)' }}>{[next.venue, next.city].filter(Boolean).join(', ')}</span>
@@ -52,9 +51,7 @@ export default async function Home() {
       <section className="hero">
         <Lanes />
         <div className="hero-copy">
-          <span className="eyebrow">Norsk livredning</span>
           <h1>Hver hundredel, <em>live</em></h1>
-          <p className="lead">Følg heat og resultater fra basseng og strand mens det skjer. Godkjente resultater går rett inn i den nasjonale rangeringen.</p>
           <div className="row">
             <Link href="/rangering" className="btn foam lg">Se rangeringen</Link>
             <Link href="/stevner" className="btn outline-light lg">Alle stevner</Link>
@@ -63,26 +60,6 @@ export default async function Home() {
         {spotlight && <div className="hero-side">{spotlight}</div>}
       </section>
 
-      <section className="features">
-        <Link href="/stevner" className="feature">
-          <span className="ico-box"><Icon name="stopwatch" size="lg" /></span>
-          <b>Live fra bassengkanten</b>
-          <p>Tider rett fra tidtakeren, bane for bane. Følg utøvere og få varsel før de starter.</p>
-          <span className="go">Stevner <Icon name="arrow" /></span>
-        </Link>
-        <Link href="/rangering" className="feature">
-          <span className="ico-box"><Icon name="trophy" size="lg" /></span>
-          <b>Én nasjonal rangering</b>
-          <p>Bygges automatisk fra resultater NLS har godkjent, for basseng, strand og klubb.</p>
-          <span className="go">Rangering <Icon name="arrow" /></span>
-        </Link>
-        <Link href="/feed" className="feature">
-          <span className="ico-box"><Icon name="chat" size="lg" /></span>
-          <b>Feed for klubb og familie</b>
-          <p>Resultatkort, bilder og heiarop. Trygt for barn, med samtykke og moderering.</p>
-          <span className="go">Feed <Icon name="arrow" /></span>
-        </Link>
-      </section>
 
       {liveMeets.length > 1 && (
         <section className="section" style={{ marginTop: 0, marginBottom: 48 }}>

@@ -63,8 +63,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <div className="footer-inner">
             <div>
               <img src="/brand/aquatime-on-dark.svg" alt="Aqua Time" width={96} height={24} />
-              <p>Stevner, live resultater og nasjonal rangering for livredning i Norge. Data lagres i EU (Stockholm).</p>
-              <p className="small">Klasser til og med 10 år vises urangert etter barneidrettsbestemmelsene.</p>
             </div>
             <div>
               <h4>Følg</h4>

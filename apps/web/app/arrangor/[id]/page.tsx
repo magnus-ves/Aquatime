@@ -22,7 +22,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   return (
     <main className="page">
       <div className="row between">
-        <div><span className="eyebrow">Stevneoppsett</span><h1>{meet.name}</h1><div className="row">{statusBadge(meet.status)}</div></div>
+        <div><h1>{meet.name}</h1><div className="row">{statusBadge(meet.status)}</div></div>
         <div className="row"><Link className="btn" href={`/stevner/${id}`}>Offentlig side</Link><Link className="btn dark" href={`/sekretariat/${id}`}>Sekretariat</Link><Link className="btn" href={`/marshal/${id}`}>Marshal</Link></div>
       </div>
       <hr />

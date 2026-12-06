@@ -31,9 +31,7 @@ export default async function Meets({ searchParams }: { searchParams: Promise<{ 
     <main className="page">
       <div className="page-head">
         <div>
-          <span className="eyebrow">Terminliste</span>
           <h1>Stevner {year}</h1>
-          <p>{meets.length} stevner{sp.type ? ` · ${kinds.find((k) => k[0] === sp.type)?.[1].toLowerCase()}` : ''}. Velg et stevne for program, startlister og live resultater.</p>
         </div>
         <div className="row">
           <nav className="segmented">{[thisYear + 1, thisYear, thisYear - 1, thisYear - 2].map((y) => <Link key={y} href={href({ ar: y })} className={y === year ? 'active' : ''}>{y}</Link>)}</nav>

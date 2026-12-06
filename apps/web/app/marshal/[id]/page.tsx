@@ -10,7 +10,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   if (!isOfficial) return <main className="page narrow"><p className="alert error">Du er ikke funksjonær på dette stevnet.</p></main>;
   return (
     <main className="page narrow">
-      <span className="eyebrow">Marshal / oppstilling</span><h1>{meet.name}</h1>
+<h1>{meet.name}</h1>
       <Marshal meetId={id} />
     </main>
   );

@@ -26,7 +26,6 @@ export default async function TeamLeader({ searchParams }: { searchParams: Promi
   ]);
   return (
     <main className="page">
-      <span className="eyebrow">Lagleder</span>
       <h1>{club.name}</h1>
       {clubs.length > 1 && <div className="tabs">{clubs.map((c) => <Link key={c.club_id} href={`/lagleder?klubb=${c.club_id}`} className={c.club_id === club.club_id ? 'active' : ''}>{c.name}</Link>)}</div>}
       <section className="card">
